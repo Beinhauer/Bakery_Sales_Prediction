@@ -29,7 +29,7 @@ Today's practice (the baseline to beat) is unknown → Open questions.
 Hypotheses:
 1. Average daily bakery sales are higher during Kiel Week than during comparable days outside the festival periode. (M)
 2. Public holidays (except for Kiel week) influence daily sales. (P)
-3. Sales are lower during school holidays. (R)
+3. Sales are lower during school holidays. (R) — **on hold:** no school holiday data included for now (Britta, 2026-11-30).
 4. On sunny days cake sales are higher. (B)
 
 ### 3. Audiences 👤
@@ -45,6 +45,7 @@ Hypotheses:
 - **Good enough:** beats the baseline in **every** product group, not just on average. A % threshold follows once today's practice is known.
 - **Which error is worse** (too little vs. too much): unknown; treated as equal for now. Open question for the manager.
 - **Segments reported separately:** Saturdays and Sundays, days around public holidays, Kiel Week, Christmas, the seasonal-bread season (with the 5-case limit stated).
+- Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
 ---
 
@@ -62,8 +63,10 @@ Details: [`docs/data-fact-sheet.md`](docs/data-fact-sheet.md).
 <!-- What information is available at the moment the result is needed? Everything else is leakage. -->
 - **Weekly plan (Sunday evening, after closing):** all sales up to and including that Sunday; the calendar (weekday, public and school holidays, Kiel Week dates); weather: **observed weather** for the planned days (team decision, see risk).
 - **Daily adjustment (evening before, after closing):** the same, plus that day's sales and the weather forecast for tomorrow. Live use: a forecast from a weather website or API. Training and testing: observed weather as a stand-in, because no archived forecasts exist for 2013–2019.
+- **Feature: weekday × product group** (both known in advance from the calendar and the product list): one combined category with 42 values (e.g. `3_Sun` = croissants on Sunday), one-hot encoded; weekdays Monday–Sunday. See `DECISIONS.md` (2026-11-30).
 - **Not allowed:** anything from the day being forecast (e.g. other groups' sales that day).
 - ⚠️ **Risk:** observed weather 1–7 days ahead is more accurate than any real 7-day forecast, so test results for the weekly plan will look **better than in real use**. Results are reported with and without weather, so the size of this effect is visible.
+- Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
 ### 7. Data decisions 👤
 <!-- Joins, missing values, encodings, exclusions, each with a reason. Link the entries in DECISIONS.md. -->
@@ -75,6 +78,7 @@ All with reasons in `DECISIONS.md` (2026-11-18).
 - **Weather:** `Wettercode` → precipitation yes/no (missing = no). Fill the 3 missing weather days and 10 missing cloud values from neighbouring days.
 - **Holidays:** public holidays from the `holidays` package (Schleswig-Holstein); school holidays from a hand-made CSV (still to build).
 - **Split (provisional):** training Jul 2013 – Jul 2017 · validation Aug 2017 – Jul 2018 · test = Kaggle year, used once.
+- Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
 ### 8. Checks 🤖
 <!-- Checkpoints and the invariants that must hold at each (row counts, keys, date ranges, IDs, baseline). Link checks/. -->
@@ -89,11 +93,19 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
   6. ⏳ No missing temperature, cloud cover or wind on any sales day after filling.
 - **Modelling:**
   7. ⏳ Split without overlap: training < validation < test.
-  8. ⏳ Leakage: changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input.
+  8. ✅ (for weekday × product group) / ⏳ (for later features) Leakage: changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input. [`checks/test_features.py`](checks/test_features.py)
   9. ⏳ Baseline (same weekday last week) computed for every group, with its MAPE reported.
 - **Output:**
   10. ⏳ Weekdays ordered Monday–Sunday in all tables and charts.
   11. ⏳ Pieces × price = turnover (once prices exist).
+- **Added with the analysis plan** (confirmed by Britta, 2026-11-30), ⏳ unless marked:
+  A. ✅ Weekday × product group: 42 fixed categories, Monday–Sunday, exactly one `1` per row, every combination in training. [`checks/test_features.py`](checks/test_features.py)
+  B. Precipitation yes/no only 0/1; missing `Wettercode` → 0.
+  C. Kaggle predictions: `id`s equal the Kaggle template, no missing values, all > 0.
+  D. Validation predictions for every (date, group) row of the validation year, no extra rows.
+  E. Baseline MAPE per group on validation equals the value first recorded in `experiments/LOG.md`.
+  F. Metrics on validation data only until the single final test run.
+- Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
 ---
 

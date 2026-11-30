@@ -11,6 +11,13 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-11-30: Feature weekday × product group, one-hot encoded
+**Canvas block:** 6
+**Decision:** Weekday and product group are combined into one category with 42 values (6 groups × 7 weekdays, e.g. `3_Sun` = croissants on Sunday) and one-hot encoded, with a fixed list of all 42 categories and weekdays ordered Monday–Sunday. One category is dropped as the reference in models with an intercept. Britta builds the feature.
+**Reason:** The weekday effect differs strongly between groups (training period Jul 2013 – Jul 2017, Sunday vs. Mon–Fri average: bread 0.58×, croissants 1.39×, confectionery 1.76×). Separate weekday and group inputs would force one shared Sunday effect on all groups.
+**Alternatives considered:** A single flag "croissants on Sunday" (covers only one combination); separate one-hot columns for group and weekday plus 30 interaction columns (same information, more code); an embedding in the neural network (possible later in `3_Model`).
+**Decided by:** Britta
+
 ## 2026-11-21: Hypothesis 4 also compared within each season
 **Canvas block:** 2
 **Decision:** In addition to the overall comparison, hypothesis 4 is repeated within each meteorological season (spring Mar–May, summer Jun–Aug, autumn Sep–Nov, winter Dec–Feb): descriptive statistics, a one-sided Mann-Whitney U test and a boxplot per season. Because 4 tests are run, results are also judged against the Bonferroni threshold 0.05 / 4 = 0.0125.
