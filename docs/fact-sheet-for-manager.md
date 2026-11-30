@@ -1,6 +1,6 @@
 # Fact sheet for the operations manager
 
-**Status:** 21.11.2026 · first results, not yet a forecast
+**Status:** 30.11.2026 · first results, not yet a forecast
 **Based on:** canvas block 5 (`CANVAS.md`), the technical [data fact sheet](data-fact-sheet.md) and the team's analysis notebooks
 
 <!--
@@ -35,7 +35,7 @@ To add your result:
 | # | Hypothesis | Owner | First answer | Status |
 |---|---|---|---|---|
 | 1 | Sales are higher during Kiel Week than on comparable days. | Mercy | **No:** compared with other summer days, sales differ by only −9% to +2% | first answer |
-| 2 | Public holidays (except Kiel Week) influence sales. | Phelgon | *still open* | open |
+| 2 | Public holidays (except Kiel Week) influence sales. | Phelgon | **Yes:** open holidays +42% vs. the same weekday; bread falls, other groups rise | first answer |
 | 3 | Sales are lower during school holidays. | Romina | *still open* | open |
 | 4 | Cake sales are higher on sunny days. | Britta | **Partly:** yes in autumn (+9%) and winter (+14%), not in spring and summer | first answer |
 
@@ -111,9 +111,27 @@ All figures are **turnover** (money taken), not pieces.
 
 ### Hypothesis 2: Do public holidays influence sales?
 
-*Owner: Phelgon · Source: notebook still to be linked*
+*Owner: Phelgon · Source: `1_DatasetCharacteristics/Phelgon-public-holidays.ipynb`*
 
-*Still open.*
+**Comparable days** here means normal days with the **same weekday** in the 4 weeks before and after each holiday (no holidays, no Kiel Week, no 24.12. or 31.12.). This way a holiday on a Monday in May is compared with other Mondays in spring. No public holiday falls in Kiel Week.
+
+**Answer: Yes. On public holidays when the shop is open, total turnover is about 42% higher than on a normal day of the same weekday. But bread goes the other way.**
+
+- **Closed or open:** in the data the shop is closed on **26 of 46** public holidays: always on Christmas Day and Boxing Day, New Year's Day, Good Friday and Reformation Day, and on 4 of 5 Labour Days (1 May). It is open on Easter Monday, Ascension Day, German Unity Day and on 4 of 5 Whit Mondays. You know these closures in advance, so they don't need a forecast.
+
+| Product group | Typical turnover on an open holiday compared with the same weekday | … compared with a normal Sunday |
+|---|---|---|
+| Bread | **−46%** | −6%, could be chance |
+| Rolls | **+64%** | **+12%** |
+| Croissants | **+70%** | **+14%** |
+| Confectionery | **+70%** | +3%, could be chance |
+| Cakes | **+30%** | +10% |
+
+- **A holiday is like "a Sunday plus a bit":** total turnover is about **+11%** above a normal Sunday. Bread and confectionery sell like on a Sunday; rolls, croissants and cakes sell a little more than on a Sunday.
+- **The day before a closed holiday** (e.g. the Thursday before Good Friday, or 30 April) sells about **+43%** more than a normal day of the same weekday. 24.12. and 31.12. are not counted here; they are special days of their own.
+- **How sure we are:** the higher turnover on open holidays is very unlikely to be chance: it appears on 19 of 20 open holidays, and a second calculation method gives almost the same size (+39%). The per-group differences against the same weekday are clear for every group. The "day before" result rests on only 10 days, so its size is rough.
+- **What this does not show:** there are only 20 open holidays in five years, so each single holiday (e.g. Whit Monday) has only 4–5 cases, too few to give it its own figure. The only exception to the rise was German Unity Day 2015, which fell on a Saturday: a holiday on a day that is already a weekend day barely changes anything. As always, the data shows sales, not demand: on sell-out days customers would have bought more. Seasonal bread is not included, because it is almost never on sale on an open holiday.
+- **What this means for the forecast:** public holidays clearly matter, and differently for each product group. The team still decides how holidays will enter the forecast.
 
 ### Hypothesis 3: Are sales lower during school holidays?
 
