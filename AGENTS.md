@@ -17,6 +17,13 @@ Britta: tbd
 - Additional data sources:
   - Public holidays: Python package [`holidays`](https://pypi.org/project/holidays/) (`holidays.Germany(subdiv="SH")`) → public holiday inputs.
   - School holidays Schleswig-Holstein 2013–2019: hand-made CSV from the official dates (still to be built) → school holiday input.
+- Kaggle competition (side output): https://www.kaggle.com/competitions/bakery-sales-prediction-winter-2025-26 (link from the course notes)
+  - Product groups: 1 Bread, 2 Rolls, 3 Croissants, 4 Confectionery, 5 Cakes, 6 Seasonal bread.
+  - Test period: 01.08.2018 – 31.07.2019 ("the 12 months after the last date in the training data"); predict one value per `id` in `test.csv`.
+  - Metric: MAPE = 100% / n · Σ |(y − ŷ) / y| over **all** test rows together (one score, lower is better). Our own success rule stays per product group (canvas block 4).
+  - Submission: CSV with header `id,umsatz` (lower-case), exactly one prediction per `id` of the test file. Kaggle `id` = `YYYYMMDD` + group (e.g. `201808011` = 01.08.2018, bread); our sales file uses `YYMMDD` + group (`1307011`), so convert when writing the submission.
+  - Rules: max. 5 submissions per day; max. team size 5; data only for the course project.
+  - The Kaggle page text differs from the files in small details: Kiel Week "10 days, 2013–2019" (Kaggle's own `kiwo.csv` and ours: 9 days, 2012–2019); "Temperature" (column `Temperatur`); sales "to July 30" (file: 31.07.2018). The data files decide.
 
 ## Conventions
 
