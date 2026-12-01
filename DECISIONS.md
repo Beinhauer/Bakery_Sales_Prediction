@@ -11,6 +11,13 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-01: Product groups per person for the time-series analysis
+**Canvas block:** 2
+**Decision:** Each person analyses one or two product groups in `1_DatasetCharacteristics/<name>-time-series.ipynb` (moving averages, percent change, seasonality, one chart per group over calendar days) and contributes one finding to `docs/trends-for-manager.md`. Phelgon: bread (1) and rolls (2). Other groups: still to be assigned (croissants 3, confectionery 4, cakes 5, seasonal bread 6).
+**Reason:** Course assignment (step 3). Bread and rolls react in opposite directions on public holidays, which links to the holiday feature.
+**Alternatives considered:** Britta's notebook covering all six groups (written before the split; stays as the overview).
+**Decided by:** Phelgon, pending team confirmation
+
 ## 2026-12-01: Feature holiday category × product group, joined categories and one-hot encoded
 **Canvas block:** 6, 7
 **Decision:** Two combinations. **(1) Joining categories:** the holiday name (`holidays` package, 10 names), whether the shop closes on that holiday (fixed list) and the position relative to a closed holiday (the day itself, the day before, the day after) are joined into 4 fixed categories: `normal`, `day_before_closed` (tomorrow is a public holiday on which the shop closes), `holiday_open` (today is a public holiday), `day_after` (yesterday was a closed public holiday). Priority if two apply: holiday_open > day_before_closed > day_after. 31.12. counts as `normal` (it has its own New Year's Eve input); 24.12. counts as `day_before_closed`. Encoded one-hot (`hol_*`, reference `normal`). **(2) Interaction holiday category × product group** (`Warengruppe`): 24 categories `hg_<group>_<category>` (e.g. `1_holiday_open` = bread on an open holiday), one-hot; next to the weekday × product group columns, only the 18 special-day columns are used. Not combined with the weekday (too few cases: 20 open holidays). "Closed" comes from a fixed list (Neujahr, Karfreitag, Erster Mai, 1./2. Weihnachtstag, Reformationstag), not from missing sales rows. All of them except Reformationstag are read from the training years. Reformationstag only occurs in the validation year (31.10.2017); it stays on the list because its closure is known in advance from the manager's plan, and because it is a permanent holiday in the Kaggle year (from 2018). Code: `0_DataPreparation/holiday_feature.py`. Phelgon builds the feature.
