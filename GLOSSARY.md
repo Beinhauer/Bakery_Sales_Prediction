@@ -6,7 +6,7 @@ One entry per term, variable or code the project uses. Keep the canonical name, 
 |---|---|---|---|
 | `Umsatz` (turnover) | Money taken for a product group on one day | Currency units (currency not stated) | **Not pieces.** Recorded sales, not demand: on a sell-out day, demand was higher. |
 | `Warengruppe` (product group) | Product category | 1 Bread, 2 Rolls, 3 Croissants, 4 Confectionery, 5 Cakes, 6 Seasonal bread | 6 is only sold Oct–Jan; 4 has no row on 53 days. |
-| `id` | Row key of the sales data | `YYMMDD` + group, e.g. `1307011` | Also the Kaggle format. Not a feature. |
+| `id` | Row key of the sales data | `YYMMDD` + group, e.g. `1307011` | Kaggle uses `YYYYMMDD` + group (e.g. `201808011`); convert before submitting. Not a feature. |
 | `Datum` | Date | `YYYY-MM-DD` | Join key for all files. |
 | No-sale day | Date inside the sales period with no row for any group (38 days, mostly holidays) | | Shop presumably closed; not a day with 0 sales. |
 | `Bewoelkung` (cloud cover) | Mean cloud cover of the day | Octas, 0 = clear … 8 = overcast | Missing 30.10.–08.11.2017. |
