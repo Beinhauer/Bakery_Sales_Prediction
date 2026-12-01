@@ -3,6 +3,8 @@
 - Checks A and 8 for the feature weekday x product group (0_DataPreparation/group_weekday.py).
 - Check G and 8 for the holiday feature and its interaction with the product group
   (0_DataPreparation/holiday_feature.py).
+- Checks 6, H and 8 for filling the weather gaps, the feature temperature x product group and the
+  temperature bands x product group (0_DataPreparation/temperature_feature.py).
 
 The checks import the same code the notebooks run. Expected categories and hand-checked dates are
 written out here, independently of that code.
@@ -18,6 +20,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "0_DataPreparation"))
 from group_weekday import add_group_weekday, one_hot_group_weekday  # noqa: E402
 from holiday_feature import add_holiday_feature, one_hot_group_holiday, one_hot_holiday  # noqa: E402
+from temperature_feature import add_filled_weather, add_temp_bands, add_temp_group_interactions, band_columns  # noqa: E402
 
 BASE_URL = "https://raw.githubusercontent.com/opencampus-sh/intro-to-data-science-and-ml/main/data/bakery/"
 TRAIN_END = "2017-07-31"  # decision log, split
@@ -174,3 +177,202 @@ def test_holiday_needs_no_other_rows(sales, planning_sunday):
         full = encode(add_holiday_feature(sales))[week]
         alone = encode(add_holiday_feature(only_week))
         pd.testing.assert_frame_equal(full, alone)
+
+
+# ---------------------------------------------------------------------------------------------
+# Weather gaps (check 6) and temperature x product group (checks H and 8).
+# Decision log 2026-11-18 ("Weather gaps and weather code"); feature by Mercy, decision pending.
+# ---------------------------------------------------------------------------------------------
+
+WEATHER = ["Temperatur", "Windgeschwindigkeit", "Bewoelkung"]
+
+# Hand-calculated from the raw weather file (independent of the code): a straight line between the
+# last known day before the gap and the first known day after it.
+#   11.12.2016: no weather row; 10.12. = 9.5 °C, wind 10, cloud 7; 12.12. = 4.875 °C, wind 4, cloud 7
+#   04./05.10.2017: no weather row; 03.10. = 14.2625 °C, wind 14, cloud 5; 06.10. = 13.8875 °C, wind 13, cloud 1
+#   30.10.-08.11.2017: cloud cover missing; 29.10. = 2 octas, 09.11. = 6 octas (11 days apart)
+HAND_FILLED = {
+    ("2016-12-11", "Temperatur"): (9.5 + 4.875) / 2,                  # 7.1875
+    ("2016-12-11", "Windgeschwindigkeit"): (10 + 4) / 2,              # 7.0
+    ("2016-12-11", "Bewoelkung"): 7,
+    ("2017-10-04", "Temperatur"): 14.2625 + (13.8875 - 14.2625) / 3,  # 14.1375
+    ("2017-10-05", "Temperatur"): 14.2625 + 2 * (13.8875 - 14.2625) / 3,  # 14.0125
+    ("2017-10-04", "Bewoelkung"): 4,   # 5 - 4/3 = 3.67, rounded
+    ("2017-10-05", "Bewoelkung"): 2,   # 5 - 8/3 = 2.33, rounded
+    ("2017-10-30", "Bewoelkung"): 2,   # 2 + 4/11 = 2.36, rounded
+    ("2017-11-08", "Bewoelkung"): 6,   # 2 + 40/11 = 5.64, rounded
+}
+
+# Hand-checked from the raw weather file: 03.07.2017 = 18.625 °C
+HAND_CHECKED_TEMP = {"2017-07-03": 18.625}
+EXPECTED_TEMP_COLS = {3: "temp_x_croissants", 4: "temp_x_confectionery"}  # glossary: 3 Croissants, 4 Confectionery
+
+
+@pytest.fixture(scope="module")
+def weather():
+    return pd.read_csv(BASE_URL + "wetter.csv", parse_dates=["Datum"])
+
+
+@pytest.fixture(scope="module")
+def merged(sales, weather):
+    """Sales with that day's raw weather (left join, decision log 2026-11-18), before filling."""
+    return sales.merge(weather[["Datum"] + WEATHER], on="Datum", how="left")
+
+
+@pytest.fixture(scope="module")
+def filled(merged, weather):
+    return add_filled_weather(merged, weather)
+
+
+@pytest.fixture(scope="module")
+def temp_features(filled):
+    return add_temp_group_interactions(filled)
+
+
+def test_weather_filled_on_every_sales_day(merged, filled):
+    """Check 6: no missing temperature, cloud cover or wind on any sales day after filling; rows unchanged."""
+    assert merged[WEATHER].isna().any(axis=1).sum() > 0  # there were gaps to fill
+    assert len(filled) == len(merged) == 9329
+    assert filled[WEATHER].notna().all().all()
+    assert filled["Bewoelkung"].between(0, 8).all()
+    assert (filled["Bewoelkung"] == filled["Bewoelkung"].round()).all()  # whole octas
+
+
+def test_weather_existing_values_unchanged(merged, filled):
+    """Check 6: every value that was in the weather file stays exactly as it was."""
+    for col in WEATHER:
+        had_value = merged[col].notna()
+        pd.testing.assert_series_equal(filled.loc[had_value, col], merged.loc[had_value, col])
+
+
+@pytest.mark.parametrize("key", list(HAND_FILLED))
+def test_weather_hand_calculated_gaps(filled, key):
+    """Check 6: filled gaps equal the hand-calculated straight line between the neighbouring days."""
+    date, col = key
+    got = filled.loc[filled["Datum"] == date, col]
+    assert len(got) > 0
+    assert got.round(6).eq(round(HAND_FILLED[key], 6)).all()
+
+
+def test_temp_interaction_columns(temp_features):
+    """Check H: each column equals the temperature on its own group's rows and 0 on all other rows."""
+    assert len(temp_features) == 9329
+    for group, col in EXPECTED_TEMP_COLS.items():
+        assert col in temp_features.columns
+        assert temp_features[col].notna().all()
+        own = temp_features["Warengruppe"] == group
+        assert own.sum() > 0
+        assert (temp_features.loc[own, col] == temp_features.loc[own, "Temperatur"]).all()
+        assert (temp_features.loc[~own, col] == 0).all()
+
+
+def test_temp_hand_checked_value(temp_features):
+    """Check H: on a hand-checked day, only the croissant and confectionery rows carry the temperature."""
+    for date, temp in HAND_CHECKED_TEMP.items():
+        day = temp_features[temp_features["Datum"] == date].set_index("Warengruppe")
+        assert day.loc[3, "temp_x_croissants"] == temp and day.loc[3, "temp_x_confectionery"] == 0
+        assert day.loc[4, "temp_x_confectionery"] == temp and day.loc[4, "temp_x_croissants"] == 0
+        others = day.drop(index=[3, 4])
+        assert (others[list(EXPECTED_TEMP_COLS.values())] == 0).all().all()
+
+
+def test_temp_interaction_needs_filled_temperature(merged):
+    """Check H: building the feature on unfilled temperature stops with an error instead of leaving gaps."""
+    with pytest.raises(ValueError):
+        add_temp_group_interactions(merged)
+
+
+@pytest.mark.parametrize("planning_sunday", ["2014-07-06", "2016-12-04", "2017-10-01"])  # summer, a weather gap, a weather gap
+def test_temp_later_sales_change_no_input(filled, planning_sunday):
+    """Check 8: changing all sales after the planning Sunday changes no temperature input of the coming week."""
+    changed = filled.copy()
+    later = changed["Datum"] > planning_sunday
+    changed.loc[later, "Umsatz"] = changed.loc[later, "Umsatz"] * 10 + 1000
+
+    week = (filled["Datum"] > planning_sunday) & (filled["Datum"] <= pd.Timestamp(planning_sunday) + pd.Timedelta(days=7))
+    assert week.sum() > 0
+    cols = list(EXPECTED_TEMP_COLS.values())
+    before = add_temp_group_interactions(filled)[week][cols]
+    after = add_temp_group_interactions(changed)[week][cols]
+    pd.testing.assert_frame_equal(before, after)
+
+
+# Temperature bands x product group (check H). Boundaries 8 / 15 / 22 °C chosen by Mercy; decision pending.
+EXPECTED_BANDS = ["cold", "mild", "warm", "hot"]
+EXPECTED_BAND_COLS = [f"tb_{g}_{b}" for g in ["croissants", "confectionery"] for b in EXPECTED_BANDS]
+
+# Hand-checked boundaries: a value exactly on a boundary belongs to the warmer band
+HAND_CHECKED_BANDS = {-8.5: "cold", 7.99: "cold", 8.0: "mild", 14.99: "mild", 15.0: "warm",
+                      21.99: "warm", 22.0: "hot", 31.4: "hot"}
+
+
+def expected_band(temp):
+    """Band written out with plain comparisons, independently of the feature code."""
+    if temp < 8:
+        return "cold"
+    if temp < 15:
+        return "mild"
+    if temp < 22:
+        return "warm"
+    return "hot"
+
+
+@pytest.fixture(scope="module")
+def band_features(filled):
+    return add_temp_bands(filled)
+
+
+def test_band_hand_checked_boundaries():
+    """Check H: values on and next to the boundaries get the expected band."""
+    rows = pd.DataFrame({"Temperatur": list(HAND_CHECKED_BANDS), "Warengruppe": 3})
+    got = add_temp_bands(rows)["temp_band"].astype(str).tolist()
+    assert got == list(HAND_CHECKED_BANDS.values())
+
+
+def test_band_fixed_categories_and_columns(band_features):
+    """Check H: 4 fixed bands in order cold < mild < warm < hot; 8 fixed columns; 6 without the reference."""
+    assert list(band_features["temp_band"].cat.categories) == EXPECTED_BANDS
+    assert band_features["temp_band"].cat.ordered
+    assert band_features["temp_band"].notna().all()
+    assert band_columns() == EXPECTED_BAND_COLS
+    reduced = band_columns(drop_reference=True)
+    assert len(reduced) == 6 and not any(c.endswith("_cold") for c in reduced)
+
+
+def test_band_matches_temperature(band_features):
+    """Check H: every row's band equals the band written out by hand from its temperature."""
+    expected = band_features["Temperatur"].map(expected_band)
+    assert (band_features["temp_band"].astype(str) == expected).all()
+
+
+def test_band_one_hot_per_row(band_features):
+    """Check H: focus-group rows have exactly one 1 in their own 4 columns; all other rows are 0."""
+    cols = {"croissants": EXPECTED_BAND_COLS[:4], "confectionery": EXPECTED_BAND_COLS[4:]}
+    for group, name, other in [(3, "croissants", "confectionery"), (4, "confectionery", "croissants")]:
+        rows = band_features[band_features["Warengruppe"] == group]
+        assert (rows[cols[name]].sum(axis=1) == 1).all()
+        assert (rows[cols[other]] == 0).all().all()
+        hit = rows[cols[name]].idxmax(axis=1).str.replace(f"tb_{name}_", "", regex=False)
+        assert (hit == rows["temp_band"].astype(str)).all()
+    others = band_features[~band_features["Warengruppe"].isin([3, 4])]
+    assert (others[EXPECTED_BAND_COLS] == 0).all().all()
+
+
+def test_band_needs_filled_temperature(merged):
+    """Check H: building bands on unfilled temperature stops with an error instead of leaving gaps."""
+    with pytest.raises(ValueError):
+        add_temp_bands(merged)
+
+
+@pytest.mark.parametrize("planning_sunday", ["2014-07-06", "2016-12-04", "2017-10-01"])
+def test_band_later_sales_change_no_input(filled, planning_sunday):
+    """Check 8: changing all sales after the planning Sunday changes no band input of the coming week."""
+    changed = filled.copy()
+    later = changed["Datum"] > planning_sunday
+    changed.loc[later, "Umsatz"] = changed.loc[later, "Umsatz"] * 10 + 1000
+
+    week = (filled["Datum"] > planning_sunday) & (filled["Datum"] <= pd.Timestamp(planning_sunday) + pd.Timedelta(days=7))
+    assert week.sum() > 0
+    before = add_temp_bands(filled)[week][EXPECTED_BAND_COLS]
+    after = add_temp_bands(changed)[week][EXPECTED_BAND_COLS]
+    pd.testing.assert_frame_equal(before, after)
