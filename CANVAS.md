@@ -78,7 +78,7 @@ All with reasons in `DECISIONS.md` (2026-11-18).
 - **Level shift from Aug 2015:** all years plus a trend or year input by default; validation decides whether training from Aug 2015 only is better.
 - **Weather:** `Wettercode` → precipitation yes/no (missing = no). Fill the 3 missing weather days and 10 missing cloud values from neighbouring days.
 - **Holidays:** public holidays from the `holidays` package (Schleswig-Holstein), joined into 4 categories; "closed" from a fixed list (see `DECISIONS.md` 2026-12-01). School holidays on hold.
-- **Split (provisional):** training Jul 2013 – Jul 2017 · validation Aug 2017 – Jul 2018 · test = Kaggle year, used once.
+- **Split (confirmed 2026-12-01):** training Jul 2013 – Jul 2017 · validation 01.08.2017 – 31.07.2018 · test = Kaggle year, used once.
 - Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
 ### 8. Checks 🤖
@@ -134,7 +134,6 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 - **What happened on 2014-05-05?** (no sales on 03./04.05., then about 3× normal). Resolves: the team asks the manager. Until then the day is removed.
 - **Start of the seasonal-bread season** each year (needed as known-in-advance input). Resolves: the team asks the manager.
 - **School holiday CSV for Schleswig-Holstein 2013–2019**: still to be built from the official dates. Resolves: the team (who?).
-- **Split:** provisional (block 7); the team may change it before modelling starts.
 - **Team: confirm the "day before a closed holiday" input** (reverses the 30 Nov out-of-scope note). Resolves: the team.
 - **Manager: confirm the closed-holiday list** (and whether 1 May / Whit Monday vary). Resolves: the team asks the manager.
 - **Staffing decisions** (from the earlier README draft): parked, possibly a later decision. Resolves: the team.

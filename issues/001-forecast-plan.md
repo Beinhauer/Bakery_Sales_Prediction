@@ -31,7 +31,7 @@ The operations manager decides how much of each product group to bake at the Kie
 
 ## Split and evaluation
 
-- **By time** (provisional, decision log 2026-11-18): training Jul 2013 – Jul 2017; validation Aug 2017 – Jul 2018 (one Aug–Jul year); test = Kaggle year Aug 2018 – Jul 2019.
+- **By time** (confirmed, decision log 2026-12-01): training Jul 2013 – Jul 2017; validation 01.08.2017 – 31.07.2018 (one Aug–Jul year); test = Kaggle year Aug 2018 – Jul 2019.
 - All tuning and model choices use the validation year only.
 - The test year is used **once**, at the end. No decision is taken after looking at its results.
 
@@ -84,5 +84,4 @@ All confirmed by Britta on 2026-11-30. Numbers 1–11 are canvas block 8; A–F 
 - **Which error costs more** (too little vs. too much). Resolves: the team asks the operations manager.
 - **What happened on 2014-05-05?** Resolves: the team asks the manager.
 - **Start of the seasonal-bread season** each year (known-in-advance input). Resolves: the team asks the manager.
-- **Split** is provisional; the team may change it before modelling starts.
 - **Team members and responsibilities** still to be filled in.

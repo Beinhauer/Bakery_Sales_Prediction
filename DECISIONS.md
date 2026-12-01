@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-01: Time-based split confirmed
+**Canvas block:** 7
+**Decision:** Validation 01.08.2017 – 31.07.2018; training everything before (01.07.2013 – 31.07.2017); test = Kaggle year 01.08.2018 – 31.07.2019, used once at the end. Confirms the provisional split of 2026-11-18, which is no longer provisional.
+**Reason:** Strictly in time order, so training contains no information from the validation days; validation covers a full year with one Christmas and one Kiel Week.
+**Limit:** Validation contains only 1 Christmas and 1 Kiel Week; training only 4 Kiel Weeks.
+**Alternatives considered:** Several rolling validation years (more robust, more work); a random split (mixes future days into training, see `05_time_series/review_lab_first_forecast.ipynb`).
+**Decided by:** Britta
+
 ## 2026-12-01: Product groups per person for the time-series analysis
 **Canvas block:** 2
 **Decision:** Each person analyses one or two product groups in `1_DatasetCharacteristics/<name>-time-series.ipynb` (moving averages, percent change, seasonality, one chart per group over calendar days) and contributes one finding to `docs/trends-for-manager.md`. Phelgon: bread (1) and rolls (2). Other groups: still to be assigned (croissants 3, confectionery 4, cakes 5, seasonal bread 6).
