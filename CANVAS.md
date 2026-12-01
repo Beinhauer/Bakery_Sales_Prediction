@@ -64,6 +64,7 @@ Details: [`docs/data-fact-sheet.md`](docs/data-fact-sheet.md).
 - **Weekly plan (Sunday evening, after closing):** all sales up to and including that Sunday; the calendar (weekday, public and school holidays, Kiel Week dates); weather: **observed weather** for the planned days (team decision, see risk).
 - **Daily adjustment (evening before, after closing):** the same, plus that day's sales and the weather forecast for tomorrow. Live use: a forecast from a weather website or API. Training and testing: observed weather as a stand-in, because no archived forecasts exist for 2013–2019.
 - **Feature: weekday × product group** (both known in advance from the calendar and the product list): one combined category with 42 values (e.g. `3_Sun` = croissants on Sunday), one-hot encoded; weekdays Monday–Sunday. See `DECISIONS.md` (2026-11-30).
+- **Feature: holiday category × product group** (known in advance from the calendar and a fixed list of closed holidays): 4 categories normal / day_before_closed / holiday_open / day_after, one-hot, plus 24 interaction columns. See `DECISIONS.md` (2026-12-01, pending team confirmation).
 - **Not allowed:** anything from the day being forecast (e.g. other groups' sales that day).
 - ⚠️ **Risk:** observed weather 1–7 days ahead is more accurate than any real 7-day forecast, so test results for the weekly plan will look **better than in real use**. Results are reported with and without weather, so the size of this effect is visible.
 - Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
@@ -76,7 +77,7 @@ All with reasons in `DECISIONS.md` (2026-11-18).
 - **Unusual values:** keep the New Year's Eve cake peaks (New Year's Eve becomes an input). Remove 2014-05-05 from training and evaluation (probably 3 days booked together; manager asked).
 - **Level shift from Aug 2015:** all years plus a trend or year input by default; validation decides whether training from Aug 2015 only is better.
 - **Weather:** `Wettercode` → precipitation yes/no (missing = no). Fill the 3 missing weather days and 10 missing cloud values from neighbouring days.
-- **Holidays:** public holidays from the `holidays` package (Schleswig-Holstein); school holidays from a hand-made CSV (still to build).
+- **Holidays:** public holidays from the `holidays` package (Schleswig-Holstein), joined into 4 categories; "closed" from a fixed list (see `DECISIONS.md` 2026-12-01). School holidays on hold.
 - **Split (provisional):** training Jul 2013 – Jul 2017 · validation Aug 2017 – Jul 2018 · test = Kaggle year, used once.
 - Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
@@ -93,7 +94,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
   6. ⏳ No missing temperature, cloud cover or wind on any sales day after filling.
 - **Modelling:**
   7. ⏳ Split without overlap: training < validation < test.
-  8. ✅ (for weekday × product group) / ⏳ (for later features) Leakage: changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input. [`checks/test_features.py`](checks/test_features.py)
+  8. ✅ (weekday × product group, holiday feature) / ⏳ (later features) Leakage: changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input. [`checks/test_features.py`](checks/test_features.py)
   9. ⏳ Baseline (same weekday last week) computed for every group, with its MAPE reported.
 - **Output:**
   10. ⏳ Weekdays ordered Monday–Sunday in all tables and charts.
@@ -105,6 +106,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
   D. Validation predictions for every (date, group) row of the validation year, no extra rows.
   E. Baseline MAPE per group on validation equals the value first recorded in `experiments/LOG.md`.
   F. Metrics on validation data only until the single final test run.
+  G. ✅ Holiday feature: 4 fixed categories, exactly one 1 per row, hand-checked dates, 24 fixed interaction columns. [`checks/test_features.py`](checks/test_features.py)
 - Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
 ---
@@ -133,6 +135,8 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 - **Start of the seasonal-bread season** each year (needed as known-in-advance input). Resolves: the team asks the manager.
 - **School holiday CSV for Schleswig-Holstein 2013–2019**: still to be built from the official dates. Resolves: the team (who?).
 - **Split:** provisional (block 7); the team may change it before modelling starts.
+- **Team: confirm the "day before a closed holiday" input** (reverses the 30 Nov out-of-scope note). Resolves: the team.
+- **Manager: confirm the closed-holiday list** (and whether 1 May / Whit Monday vary). Resolves: the team asks the manager.
 - **Staffing decisions** (from the earlier README draft): parked, possibly a later decision. Resolves: the team.
 
 ## Decision log

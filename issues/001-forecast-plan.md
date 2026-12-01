@@ -25,7 +25,7 @@ The operations manager decides how much of each product group to bake at the Kie
 
 - **Sources:** sales, observed weather and Kiel Week from the course data; public holidays from the `holidays` package (Schleswig-Holstein).
 - **Data decisions** (decision log, 2026-11-18): left join of weather and Kiel Week onto sales by date (missing Kiel Week = 0); missing rows mean "not on offer"; New Year's Eve kept as an input, 2014-05-05 removed; all years plus a trend or year input (validation decides about training from Aug 2015 only); `Wettercode` → precipitation yes/no (missing = no); 3 weather days and 10 cloud-cover days filled from neighbouring days.
-- **Features decided so far:** weekday × product group as one combined category (42 values), one-hot encoded, weekdays Monday–Sunday (decision log, 2026-11-30).
+- **Features decided so far:** weekday × product group as one combined category (42 values), one-hot encoded, weekdays Monday–Sunday (decision log, 2026-11-30). Holiday category (normal / day_before_closed / holiday_open / day_after), one-hot, plus an interaction with the product group (decision log, 2026-12-01, pending team confirmation).
 - **Leakage boundary (canvas block 6):** weekly plan: all sales up to and including the planning Sunday, the calendar (weekday, public holidays, Kiel Week dates) and observed weather for the planned days. Daily adjustment: the same plus that day's sales and the weather for tomorrow. Nothing from the day being forecast (e.g. other groups' sales that day).
 - **Known risk:** observed weather stands in for a forecast, so weekly-plan results look better than in real use. Results are reported with and without weather.
 
@@ -56,6 +56,7 @@ All confirmed by Britta on 2026-11-30. Numbers 1–11 are canvas block 8; A–F 
 | Merge | 6 | No missing temperature, cloud cover or wind on any sales day after filling | Data decision |
 | Features | 8 | Changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input | Leakage boundary |
 | Features | A | Weekday × product group: exactly 42 fixed categories, weekdays Monday–Sunday, exactly one `1` per row before dropping the reference, every combination present in training | Decision 2026-11-30 |
+| Features | G | Holiday feature: 4 fixed categories, exactly one `1` per row, hand-checked dates, 24 fixed interaction columns | Decision 2026-12-01, official holiday calendar |
 | Features | B | Precipitation yes/no only 0/1; missing `Wettercode` → 0 | Data decision |
 | Split | 7 | No overlap: training < validation < test | Split decision |
 | Predictions | C | Kaggle predictions: `id`s equal the Kaggle template (same set, no duplicates), no missing values, all > 0 | Kaggle template |
@@ -68,7 +69,7 @@ All confirmed by Britta on 2026-11-30. Numbers 1–11 are canvas block 8; A–F 
 
 ## Out of scope
 
-- School holidays (on hold) and a "day before a public holiday" input (not added, Britta 2026-11-30).
+- School holidays (on hold). The "day before a public holiday" input was out of scope (Britta 2026-11-30); proposed again as `day_before_closed`, see `DECISIONS.md` 2026-12-01 (pending team confirmation).
 - A recommended baking amount including a safety margin (needs the costs of leftovers and selling out).
 - Real archived weather forecasts (none exist for 2013–2019).
 - Staffing decisions (parked).
