@@ -37,7 +37,7 @@ The operations manager decides how much of each product group to bake at the Kie
 
 ## Baseline and success
 
-- **Baseline:** same weekday last week (stand-in until today's practice is known); works for both horizons.
+- **Baseline:** average turnover per product group × weekday × month from the training years, without lags; works for any horizon (team decision 2026-12-02, replaces "same weekday last week").
 - **Metrics:** MAPE per product group (main, course and Kaggle); MAE in pieces per product group for the manager.
 - **Good enough:** beats the baseline in **every** product group, not just on average.
 - **Segments reported separately:** Saturdays and Sundays, days around public holidays, Kiel Week, Christmas, the seasonal-bread season (with the 5-case limit stated).

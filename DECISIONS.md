@@ -11,6 +11,22 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-02: Card 1 result accepted
+**Canvas block:** 9, 10
+**Decision:** The card-1 baseline (average per product group × weekday × month) is accepted as the comparison point for all later cards: validation MAPE 21.96% overall; per group 18.74–25.45%, seasonal bread 54.31%.
+**Reason:** Review without blocking findings: all checks green, averages from training only, validation rows complete, Kaggle ids equal Kaggle's `test.csv`.
+**Limit:** One validation year, no spread; small segments are hints only. "Same weekday last week" is about as good overall (22.00% vs. 21.75% on the same rows) and clearly better for rolls (13.5% vs. 18.8%), so the new baseline is not an easy bar for every group.
+**Decided by:** Britta
+
+## 2026-12-02: Lag-free baseline: average per product group × weekday × month; Kaggle test.csv outside the repo
+**Canvas block:** 4, 7
+**Decision:** The baseline is the average turnover per (product group, weekday, month). For the validation year the averages come from the training years only; for the Kaggle file from training + validation. Kaggle's `test.csv` is used only as the id template (no sales in it); it stays outside the repository, next to the project folder, and check C is skipped where it is missing. Kaggle ids are `YYMMDD` + group (as in Kaggle's `test.csv`), so no id conversion is needed (corrects `AGENTS.md`). The precipitation flag and check B move from card 1 to card 9 (which weather codes count as precipitation is still open).
+**Reason:** "Same weekday last week" cannot be computed for the Kaggle year beyond its first week (no sales after Jul 2018). A lag-free baseline works for any horizon and for both the validation year and the Kaggle year. Every (group, weekday, month) of the validation and Kaggle years has at least one training day, so no fallback is needed.
+**Replaces:** the baseline "same weekday last week" (decision 2026-11-18, metric, baseline and success threshold).
+**Limit:** The averages mix the years before and after the Aug 2015 level shift, so rolls and cakes are forecast too high on most validation days (cards 2 and 10). Seasonal-bread averages rest on few days (fewest: 1 day per cell).
+**Alternatives considered:** Same weekday last week, repeating the last known week for the Kaggle year; same day one year earlier; no Kaggle predictions in card 1.
+**Decided by:** Britta
+
 ## 2026-12-02: Experiment cards and decision rule R
 **Canvas block:** 4, 9
 **Decision:** 15 experiment cards (`issues/002` – `issues/016`), each changing one thing; feature cards 3–9 each compared with card 2, then combined in card 11. **Rule R** for adopting a change: MAPE over all validation rows at least 0.5 points lower than the comparison model, and no product group more than 1 point worse; otherwise reject. Card 12 (daily adjustment) is worth it if MAPE drops by at least 1 point in at least half of the product groups. Neural network (card 13): at least 3 seeds per setting; **compute budget still open**, set by the team before tuning starts.

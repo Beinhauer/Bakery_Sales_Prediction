@@ -41,7 +41,7 @@ Hypotheses:
 ### 4. Success 👤
 <!-- Metric(s), the baseline to beat, what is good enough to act on. Which errors are worse than others? -->
 - **Main metric:** MAPE per product group (course and Kaggle). **For the manager:** MAE in pieces per product group.
-- **Baseline:** same weekday last week (stand-in until we know today's practice; works for both horizons).
+- **Baseline:** average turnover per product group × weekday × month from the training years, without lags (works for any horizon, including the Kaggle year; team decision 2026-12-02, replaces "same weekday last week"). Validation MAPE 22.0% overall, 18.7–25.5% per group, seasonal bread 54.3% (`experiments/LOG.md`).
 - **Good enough:** beats the baseline in **every** product group, not just on average. A % threshold follows once today's practice is known.
 - **Which error is worse** (too little vs. too much): unknown; treated as equal for now. Open question for the manager.
 - **Segments reported separately:** Saturdays and Sundays, days around public holidays, Kiel Week, Christmas, the seasonal-bread season (with the 5-case limit stated).
@@ -91,22 +91,22 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
   3. ✅ Dates 2013-07-01 – 2018-07-31; exactly 1,819 sales days.
   4. ✅ Seasonal bread (6) only in Oct–Jan.
 - **After join and cleaning:**
-  5. ⏳ 9,334 rows after the join; 9,329 after removing 2014-05-05; `KielerWoche` only 0/1, 223 Kiel Week rows.
+  5. ✅ 9,334 rows after the join; 9,329 after removing 2014-05-05; `KielerWoche` only 0/1, 223 Kiel Week rows. [`checks/test_baseline.py`](checks/test_baseline.py)
   6. ✅ No missing temperature, cloud cover or wind on any sales day after filling. [`checks/test_features.py`](checks/test_features.py)
 - **Modelling:**
-  7. ⏳ Split without overlap: training < validation < test.
+  7. ✅ Split without overlap: training < validation < test. [`checks/test_baseline.py`](checks/test_baseline.py)
   8. ✅ (weekday × product group, holiday feature, temperature feature) / ⏳ (later features) Leakage: changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input. [`checks/test_features.py`](checks/test_features.py)
-  9. ⏳ Baseline (same weekday last week) computed for every group, with its MAPE reported.
+  9. ✅ Baseline (average per group × weekday × month) computed for every group, with its MAPE reported. [`checks/test_baseline.py`](checks/test_baseline.py)
 - **Output:**
-  10. ⏳ Weekdays ordered Monday–Sunday in all tables and charts.
+  10. ✅ (weekday table of card 1) / ⏳ (later tables and charts) Weekdays ordered Monday–Sunday in all tables and charts. [`checks/test_baseline.py`](checks/test_baseline.py)
   11. ⏳ Pieces × price = turnover (once prices exist).
 - **Added with the analysis plan** (confirmed by Britta, 2026-11-30), ⏳ unless marked:
   A. ✅ Weekday × product group: 42 fixed categories, Monday–Sunday, exactly one `1` per row, every combination in training. [`checks/test_features.py`](checks/test_features.py)
-  B. Precipitation yes/no only 0/1; missing `Wettercode` → 0.
-  C. Kaggle predictions: `id`s equal the Kaggle template, no missing values, all > 0.
-  D. Validation predictions for every (date, group) row of the validation year, no extra rows.
-  E. Baseline MAPE per group on validation equals the value first recorded in `experiments/LOG.md`.
-  F. Metrics on validation data only until the single final test run.
+  B. Precipitation yes/no only 0/1; missing `Wettercode` → 0. Moved to card 9 (which codes count as precipitation is still open).
+  C. ✅ Kaggle predictions: `id`s equal the Kaggle template, no missing values, all > 0. Skipped when Kaggle's `test.csv` is not next to the repository folder. [`checks/test_baseline.py`](checks/test_baseline.py)
+  D. ✅ Validation predictions for every (date, group) row of the validation year, no extra rows.
+  E. ✅ Baseline MAPE per group on validation equals the value first recorded in `experiments/LOG.md`.
+  F. ✅ Metrics on validation data only until the single final test run. [`checks/test_baseline.py`](checks/test_baseline.py)
   G. ✅ Holiday feature: 4 fixed categories, exactly one 1 per row, hand-checked dates, 24 fixed interaction columns. [`checks/test_features.py`](checks/test_features.py)
   H. ✅ Temperature × product group (confirmed 2026-12-02): straight-line columns only on their own group's rows; 4 fixed bands, boundary values checked by hand, exactly one 1 per croissant/confectionery row; error on unfilled temperature. [`checks/test_features.py`](checks/test_features.py)
 - Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
@@ -117,8 +117,8 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 
 ### 9. Experiments 🤖
 <!-- Experiment cards and their status; best result so far vs. baseline. Link experiments/LOG.md. -->
-15 cards approved by Britta (2026-12-02), all open. Decision rule R: overall validation MAPE at least 0.5 points lower, no product group more than 1 point worse (`DECISIONS.md` 2026-12-02). Results: [`experiments/LOG.md`](experiments/LOG.md). Best so far: none yet.
-1. [End-to-end baseline](issues/002-card01-end-to-end-baseline.md) · blocked by: none
+15 cards approved by Britta (2026-12-02); card 1 done, the rest open. Decision rule R: overall validation MAPE at least 0.5 points lower, no product group more than 1 point worse (`DECISIONS.md` 2026-12-02). Results: [`experiments/LOG.md`](experiments/LOG.md). Best so far: the card-1 baseline, validation MAPE 22.0% overall.
+1. ✅ [End-to-end baseline](issues/002-card01-end-to-end-baseline.md) · blocked by: none · MAPE 22.0%
 2. [Linear regression: weekday × group + year trend](issues/003-card02-linear-regression.md) · 1
 3. [+ Holidays × group](issues/004-card03-holidays.md) (H2) · 2
 4. [+ Kiel Week × group](issues/005-card04-kiel-week.md) (H1) · 2
@@ -136,6 +136,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 
 ### 10. Findings 🤖
 <!-- What we learned, how sure we are, and what the data cannot tell. -->
+- **Card 1 (accepted 2026-12-02):** a simple average per product group, weekday and month is off by about **22%** on an average day of the validation year (18.7–25.5% per group). It is weakest for seasonal bread (54%), Christmas (36%) and days around public holidays (32%). Rolls and cakes are forecast too high on most days, probably because of the lower level since Aug 2015. "Same weekday last week" is about as good overall, and better for rolls. One validation year only, so these are estimates without a range.
 
 ### 11. Recommendation 👤
 <!-- What the decision-maker should do, under which conditions. Signed off by the team. -->

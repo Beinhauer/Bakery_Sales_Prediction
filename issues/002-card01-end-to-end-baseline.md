@@ -1,6 +1,8 @@
 # Card 1: End-to-end baseline
 
-Labels: experiment, ready-for-agent
+Labels: experiment
+
+Status: closed (2026-12-02). Result: `experiments/LOG.md` (card 1), notebook `2_BaselineModel/card01-baseline.ipynb`. Changed vs. the card: baseline = average per product group × weekday × month (team decision 2026-12-02); the precipitation flag and check B moved to card 9.
 
 Part of the analysis plan [001](001-forecast-plan.md). Log the result in `experiments/LOG.md`.
 
