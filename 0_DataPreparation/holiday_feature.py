@@ -41,7 +41,8 @@ COMBOS = [f"{g}_{c}" for g in GROUPS for c in CATEGORIES]  # fixed list of all 2
 def _holiday_calendar(dates):
     """Public holidays of Schleswig-Holstein for all years touched by `dates` (plus one either side)."""
     years = range(dates.dt.year.min() - 1, dates.dt.year.max() + 2)
-    return holidays.Germany(subdiv="SH", years=years)
+    # language="de": names must match CLOSED_HOLIDAYS; without it the names follow the computer's locale
+    return holidays.Germany(subdiv="SH", years=years, language="de")
 
 
 def holiday_category(dates):

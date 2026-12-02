@@ -64,7 +64,8 @@ Details: [`docs/data-fact-sheet.md`](docs/data-fact-sheet.md).
 - **Weekly plan (Sunday evening, after closing):** all sales up to and including that Sunday; the calendar (weekday, public and school holidays, Kiel Week dates); weather: **observed weather** for the planned days (team decision, see risk).
 - **Daily adjustment (evening before, after closing):** the same, plus that day's sales and the weather forecast for tomorrow. Live use: a forecast from a weather website or API. Training and testing: observed weather as a stand-in, because no archived forecasts exist for 2013–2019.
 - **Feature: weekday × product group** (both known in advance from the calendar and the product list): one combined category with 42 values (e.g. `3_Sun` = croissants on Sunday), one-hot encoded; weekdays Monday–Sunday. See `DECISIONS.md` (2026-11-30).
-- **Feature: holiday category × product group** (known in advance from the calendar and a fixed list of closed holidays): 4 categories normal / day_before_closed / holiday_open / day_after, one-hot, plus 24 interaction columns. See `DECISIONS.md` (2026-12-01, pending team confirmation).
+- **Feature: holiday category × product group** (known in advance from the calendar and a fixed list of closed holidays): 4 categories normal / day_before_closed / holiday_open / day_after, one-hot, plus 24 interaction columns. See `DECISIONS.md` (2026-12-01, confirmed by the team 2026-12-02).
+- **Feature: temperature × product group** for croissants (3) and confectionery (4) (known in advance: observed weather of the planned day, see above; never sales): two versions, validation picks one or neither. (1) Straight line: `temp_x_croissants`, `temp_x_confectionery` = the day's temperature on that group's rows, 0 elsewhere. (2) Bands: cold < 8 °C, mild 8 to < 15, warm 15 to < 22, hot ≥ 22, one-hot per group (8 columns, reference band `cold`). Gaps filled by linear interpolation. Much of the effect is season, so a season input is needed too. See `DECISIONS.md` (2026-12-01, confirmed by the team 2026-12-02).
 - **Not allowed:** anything from the day being forecast (e.g. other groups' sales that day).
 - ⚠️ **Risk:** observed weather 1–7 days ahead is more accurate than any real 7-day forecast, so test results for the weekly plan will look **better than in real use**. Results are reported with and without weather, so the size of this effect is visible.
 - Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
@@ -91,10 +92,10 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
   4. ✅ Seasonal bread (6) only in Oct–Jan.
 - **After join and cleaning:**
   5. ⏳ 9,334 rows after the join; 9,329 after removing 2014-05-05; `KielerWoche` only 0/1, 223 Kiel Week rows.
-  6. ⏳ No missing temperature, cloud cover or wind on any sales day after filling.
+  6. ✅ No missing temperature, cloud cover or wind on any sales day after filling. [`checks/test_features.py`](checks/test_features.py)
 - **Modelling:**
   7. ⏳ Split without overlap: training < validation < test.
-  8. ✅ (weekday × product group, holiday feature) / ⏳ (later features) Leakage: changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input. [`checks/test_features.py`](checks/test_features.py)
+  8. ✅ (weekday × product group, holiday feature, temperature feature) / ⏳ (later features) Leakage: changing sales after the planning time (weekly: last Sunday; daily: the day before) changes no input. [`checks/test_features.py`](checks/test_features.py)
   9. ⏳ Baseline (same weekday last week) computed for every group, with its MAPE reported.
 - **Output:**
   10. ⏳ Weekdays ordered Monday–Sunday in all tables and charts.
@@ -107,6 +108,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
   E. Baseline MAPE per group on validation equals the value first recorded in `experiments/LOG.md`.
   F. Metrics on validation data only until the single final test run.
   G. ✅ Holiday feature: 4 fixed categories, exactly one 1 per row, hand-checked dates, 24 fixed interaction columns. [`checks/test_features.py`](checks/test_features.py)
+  H. ✅ Temperature × product group (confirmed 2026-12-02): straight-line columns only on their own group's rows; 4 fixed bands, boundary values checked by hand, exactly one 1 per croissant/confectionery row; error on unfilled temperature. [`checks/test_features.py`](checks/test_features.py)
 - Analysis plan: [`issues/001-forecast-plan.md`](issues/001-forecast-plan.md).
 
 ---
@@ -134,7 +136,6 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 - **What happened on 2014-05-05?** (no sales on 03./04.05., then about 3× normal). Resolves: the team asks the manager. Until then the day is removed.
 - **Start of the seasonal-bread season** each year (needed as known-in-advance input). Resolves: the team asks the manager.
 - **School holiday CSV for Schleswig-Holstein 2013–2019**: still to be built from the official dates. Resolves: the team (who?).
-- **Team: confirm the "day before a closed holiday" input** (reverses the 30 Nov out-of-scope note). Resolves: the team.
 - **Manager: confirm the closed-holiday list** (and whether 1 May / Whit Monday vary). Resolves: the team asks the manager.
 - **Staffing decisions** (from the earlier README draft): parked, possibly a later decision. Resolves: the team.
 

@@ -19,7 +19,7 @@ Newest first. One entry per decision taken at a stop point.
 **Leakage check:** passes. The feature uses only the weather of the same day, never sales (check 8). Observed weather for the planned days is allowed at planning time (canvas block 6). Filling a gap also uses the next day's observed weather, which lies within the same boundary. Correlations and band boundaries come from the training period only.
 **Limit:** Much of the effect is a season effect: comparing days within the same month, the correlation drops to +0.14 (croissants) and 0.00 (confectionery), so the model also needs a season input. The `hot` band is small (159 sales days; 119 croissant days in training), so its effect is the least precise. Observed weather makes weekly-plan results look better than in real use (canvas block 6). Band boundaries were chosen by eye from the training data. Rolls also react strongly to temperature (+0.56) but are not covered: the feature follows the scope of this notebook (croissants and confectionery).
 **Alternatives considered:** One temperature input for all groups (forces one shared effect); the straight line only (misses the levelling off above about 22 °C); 4 equal-size bands at 6.8 / 11.9 / 18.0 °C (follow the spread of the data, not where sales change); 3 bands at 10 / 20 °C (easier to explain, but cannot show the levelling off); interaction for all 6 product groups (wider than this notebook's scope; possible later).
-**Decided by:** Mercy, **pending team confirmation** (incl. adding the new check H to the checkpoint table in `issues/001-forecast-plan.md`)
+**Decided by:** Mercy; confirmed by the team 2026-12-02 (reported by Britta). Check H added to the checkpoint table in `issues/001-forecast-plan.md`.
 
 ## 2026-12-01: Time-based split confirmed
 **Canvas block:** 7
@@ -46,7 +46,7 @@ Newest first. One entry per decision taken at a stop point.
 **Leakage check** (course skill `leakage`, 2026-12-01): passes. The feature depends only on the date, uses a fixed category list and doesn't touch the test year. One point taken knowingly: Reformationstag's place on the closed list comes from the validation year; this affects 2 validation days (30.10. and 1.11.2017).
 **Limit:** only 15–21 days per special category (holiday_open: 3 in validation). The closed list differs from reality on 4 days (around 1 May 2016, Whit Monday 2018). In live use, the manager's closing plan replaces it.
 **Alternatives considered:** closures from missing sales rows (leakage, no Kaggle-year data); holiday yes/no only (misses the days around closures); one column per holiday name (4–5 cases each); holiday × weekday (too few cases); 24.12. and 31.12. inside `day_before_closed` (31.12. is 2–4× normal and would dominate).
-**Decided by:** Phelgon, **pending team confirmation** (incl. Britta, for the reversal)
+**Decided by:** Phelgon; confirmed by the team 2026-12-02, including the reversal (reported by Britta). The closed-holiday list still needs the manager's confirmation (canvas, Open questions).
 
 ## 2026-11-30: Feature weekday × product group, one-hot encoded
 **Canvas block:** 6
