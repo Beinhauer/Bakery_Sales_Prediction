@@ -79,7 +79,8 @@ All confirmed by Britta on 2026-11-30; H added and confirmed 2026-12-02. Numbers
 
 ## Open questions
 
-- **Decision rules for hypotheses 1, 2 and 4:** what result makes us use the input in the model, or drop it (e.g. effect size per group, significance level)? Resolves: the team, before modelling starts.
+- ~~**Decision rules for hypotheses 1, 2 and 4**~~ Resolved 2026-12-02: rule R in the experiment cards (`DECISIONS.md` 2026-12-02).
+- **Compute budget for the neural network** (experiment card 13). Resolves: the team, before tuning starts.
 - **Direction of hypothesis 2** (higher or lower around public holidays?). Resolves: Phelgon / the team.
 - **Today's baking practice** (defines the real baseline). Resolves: the team asks the operations manager.
 - **Average price per product group** (needed for pieces). Resolves: the team asks the bakery.

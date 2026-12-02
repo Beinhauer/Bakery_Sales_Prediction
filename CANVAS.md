@@ -117,6 +117,22 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 
 ### 9. Experiments 🤖
 <!-- Experiment cards and their status; best result so far vs. baseline. Link experiments/LOG.md. -->
+15 cards approved by Britta (2026-12-02), all open. Decision rule R: overall validation MAPE at least 0.5 points lower, no product group more than 1 point worse (`DECISIONS.md` 2026-12-02). Results: [`experiments/LOG.md`](experiments/LOG.md). Best so far: none yet.
+1. [End-to-end baseline](issues/002-card01-end-to-end-baseline.md) · blocked by: none
+2. [Linear regression: weekday × group + year trend](issues/003-card02-linear-regression.md) · 1
+3. [+ Holidays × group](issues/004-card03-holidays.md) (H2) · 2
+4. [+ Kiel Week × group](issues/005-card04-kiel-week.md) (H1) · 2
+5. [+ New Year's Eve](issues/006-card05-new-years-eve.md) · 2
+6. [+ Season × group](issues/007-card06-season.md) · 2
+7. [+ Temperature × group](issues/008-card07-temperature.md) · 6
+8. [+ Sunny days × cakes](issues/009-card08-sun-cakes.md) (H4) · 2
+9. [+ Precipitation](issues/010-card09-precipitation.md) · 2
+10. [Train from Aug 2015 only](issues/011-card10-train-from-2015.md) · 11
+11. [Combine the winning features](issues/012-card11-combine.md) · 3–9
+12. [Daily adjustment with today's sales](issues/013-card12-daily-adjustment.md) (question 2) · 11
+13. [Neural network](issues/014-card13-neural-network.md) · 11, compute budget (open)
+14. [Forecast ranges](issues/015-card14-ranges.md) · 11
+15. [Final test run and Kaggle submission](issues/016-card15-final-test.md) · 10, 12, 13, 14
 
 ### 10. Findings 🤖
 <!-- What we learned, how sure we are, and what the data cannot tell. -->

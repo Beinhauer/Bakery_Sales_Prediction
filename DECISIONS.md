@@ -11,6 +11,13 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-02: Experiment cards and decision rule R
+**Canvas block:** 4, 9
+**Decision:** 15 experiment cards (`issues/002` – `issues/016`), each changing one thing; feature cards 3–9 each compared with card 2, then combined in card 11. **Rule R** for adopting a change: MAPE over all validation rows at least 0.5 points lower than the comparison model, and no product group more than 1 point worse; otherwise reject. Card 12 (daily adjustment) is worth it if MAPE drops by at least 1 point in at least half of the product groups. Neural network (card 13): at least 3 seeds per setting; **compute budget still open**, set by the team before tuning starts.
+**Reason:** One change per card shows what each feature does, which the hypotheses and the per-group success rule need; cards 3–9 can be worked on in parallel. The 0.5 / 1 point thresholds keep tiny differences on one validation year from deciding.
+**Alternatives considered:** Fewer, bundled cards (faster, but effects mix); "any improvement" (more chance effects kept); stricter (≥ 1 point, no group worse).
+**Decided by:** Britta
+
 ## 2026-12-01: Feature temperature × product group for croissants and confectionery, as a straight line and as bands
 **Canvas block:** 6, 7
 **Decision:** Two versions of the feature, both kept. **(1) Straight-line interaction:** `temp_x_croissants` and `temp_x_confectionery` hold the day's temperature on rows of croissants (3) or confectionery (4) and 0 on all other rows. **(2) Temperature bands × product group:** temperature is turned into 4 fixed bands, `cold` (< 8 °C), `mild` (8 to < 15), `warm` (15 to < 22), `hot` (≥ 22); a value on a boundary belongs to the warmer band. For croissants and confectionery each band becomes a one-hot column `tb_<group>_<band>` (8 columns); on other product groups all 8 are 0. Reference band `cold`: next to the weekday × product group columns only the 6 non-cold columns are used, because the 4 band columns of a group add up to the product group. Temperature is the observed daily mean, with gaps filled by linear interpolation (decision 2026-11-18). Validation decides which version is used, or neither. Code: `0_DataPreparation/temperature_feature.py`; notebook `0_DataPreparation/mercy-temperature-feature.ipynb`; checks 6, H and 8 in `checks/test_features.py`. Mercy builds the feature.
