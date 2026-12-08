@@ -117,19 +117,19 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 
 ### 9. Experiments 🤖
 <!-- Experiment cards and their status; best result so far vs. baseline. Link experiments/LOG.md. -->
-15 cards approved by Britta (2026-12-02); card 1 done, the rest open. Decision rule R: overall validation MAPE at least 0.5 points lower, no product group more than 1 point worse (`DECISIONS.md` 2026-12-02). Results: [`experiments/LOG.md`](experiments/LOG.md). Best so far: the card-1 baseline, validation MAPE 22.0% overall.
+15 cards approved by Britta (2026-12-02), revised 2026-12-08 after the baseline change (cards 2, 6, 7, 9, 12, 15); cards 1 and 2 done, the rest open. Decision rule R: overall validation MAPE at least 0.5 points lower, no product group more than 1 point worse (`DECISIONS.md` 2026-12-02). Results: [`experiments/LOG.md`](experiments/LOG.md). Best so far: the card-1 baseline, validation MAPE 22.0% overall; comparison model for cards 3–9: the card-2 model without trend, 22.02% (not better than card 1, within noise; decision 2026-12-08).
 1. ✅ [End-to-end baseline](issues/002-card01-end-to-end-baseline.md) · blocked by: none · MAPE 22.0%
-2. [Linear regression: weekday × group + year trend](issues/003-card02-linear-regression.md) · 1
+2. ❌ [Linear regression: weekday × group + month × group + year trend](issues/003-card02-linear-regression.md) · 1 · MAPE 23.1%, not adopted; without trend 22.02% (not better than card 1) → comparison model
 3. [+ Holidays × group](issues/004-card03-holidays.md) (H2) · 2
 4. [+ Kiel Week × group](issues/005-card04-kiel-week.md) (H1) · 2
 5. [+ New Year's Eve](issues/006-card05-new-years-eve.md) · 2
-6. [+ Season × group](issues/007-card06-season.md) · 2
-7. [+ Temperature × group](issues/008-card07-temperature.md) · 6
+6. [Month vs. season × group](issues/007-card06-season.md) · 2
+7. [+ Temperature × group](issues/008-card07-temperature.md) · 2
 8. [+ Sunny days × cakes](issues/009-card08-sun-cakes.md) (H4) · 2
-9. [+ Precipitation](issues/010-card09-precipitation.md) · 2
+9. [+ Precipitation](issues/010-card09-precipitation.md) · 2, team decision on weather codes
 10. [Train from Aug 2015 only](issues/011-card10-train-from-2015.md) · 11
 11. [Combine the winning features](issues/012-card11-combine.md) · 3–9
-12. [Daily adjustment with today's sales](issues/013-card12-daily-adjustment.md) (question 2) · 11
+12. [Daily adjustment with today's sales](issues/013-card12-daily-adjustment.md) (question 2; manager only, not for Kaggle) · 11
 13. [Neural network](issues/014-card13-neural-network.md) · 11, compute budget (open)
 14. [Forecast ranges](issues/015-card14-ranges.md) · 11
 15. [Final test run and Kaggle submission](issues/016-card15-final-test.md) · 10, 12, 13, 14
@@ -137,6 +137,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 ### 10. Findings 🤖
 <!-- What we learned, how sure we are, and what the data cannot tell. -->
 - **Card 1 (accepted 2026-12-02):** a simple average per product group, weekday and month is off by about **22%** on an average day of the validation year (18.7–25.5% per group). It is weakest for seasonal bread (54%), Christmas (36%) and days around public holidays (32%). Rolls and cakes are forecast too high on most days, probably because of the lower level since Aug 2015. "Same weekday last week" is about as good overall, and better for rolls. One validation year only, so these are estimates without a range.
+- **Card 2 (not adopted, 2026-12-08):** a model that adds up a weekday effect and a month effect per product group is no better than the averages of card 1 (22.02% vs. 21.96%; the small differences are within noise). Adding one downward trend for all groups made it worse (23.1%). In the one validation year it helped rolls and cakes, which stayed about 10–15% lower from 2015/16, but it forecast bread, confectionery and seasonal bread 23–37% too low on a typical day: bread and croissants dipped and partly came back, confectionery and seasonal bread stayed flat. So the drop looks more like a step that differs by product group than a steady decline (5 yearly averages, the last one from the validation year; a hint, not proof). Card 10 tests training from Aug 2015 only. **For the manager nothing changes yet: card 1 remains the forecast to use.** One validation year only, so these are estimates without a range; small segments (Kiel Week, Christmas, holidays) are hints.
 
 ### 11. Recommendation 👤
 <!-- What the decision-maker should do, under which conditions. Signed off by the team. -->

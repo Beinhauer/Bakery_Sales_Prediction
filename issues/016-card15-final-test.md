@@ -8,7 +8,7 @@ Part of the analysis plan [001](001-forecast-plan.md). Log the result in `experi
 The chosen model holds up on the unseen test year (Aug 2018 – Jul 2019).
 
 ## Change
-Retrain the chosen model (with the training period adopted in card 10) on training + validation; predict the Kaggle year; submit **once**. No decision is changed after seeing the score.
+Retrain the chosen **lag-free** model (card 11, or card 13 if adopted, with the training period adopted in card 10; not the card-12 daily-adjustment model, team decision 2026-12-08) on training + validation; predict the Kaggle year; submit **once**. No decision is changed after seeing the score.
 
 ## Decision rule
 Done when submitted once and the Kaggle score plus the validation scores are recorded in `experiments/LOG.md`.

@@ -11,6 +11,22 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-08: Card 2 not adopted; the linear model without trend is the comparison model for cards 3–9
+**Canvas block:** 9, 10
+**Decision:** Card 2 (linear regression with weekday × group, month × group and a shared time trend) is not adopted: it is worse than card 1 in bread, croissants and confectionery. The same model **without the trend** (99 inputs; validation MAPE 22.02%) is the model the feature cards 3–9 add to and are compared with (rule R). It is **not better** than card 1: slightly worse in 4 of 6 groups (at most 0.8 points) and 0.06 points worse overall; in the review's bootstrap over validation days every per-group difference lies within noise (95% intervals contain 0). It is the comparison model only, not a new best; card 1 remains the forecast to use. The level shift around 2015 is left to card 10 (train from Aug 2015 only). Its MAPE per group is fixed by check E in `checks/test_card02.py`.
+**Reason:** Diagnosis found no bug; the shared trend (−10.80 € per year, about −27 € in the validation year) fits rolls and cakes, which stepped down around 2015, but pushes bread, confectionery and seasonal bread 23–37% too low on a typical day and gave one negative forecast. Option A spends no further try on the validation year, and card 10 was planned for this level shift.
+**Limit:** The comparison model has no input for the level shift, so rolls and cakes stay forecast too high until card 10. A feature card can pass rule R against this model and still not beat card 1 in every group, so card 11 is also reported next to card 1 (success rule, canvas block 4). The trend form (line) was chosen before the run; the step and per-group alternatives were not tried.
+**Alternatives considered:** B: one retry with a 0/1 step from Aug 2015 per group (matches the shape, overlaps with card 10); C: one retry with a per-group linear trend (still a line). A check "all validation forecasts > 0" was proposed and not added.
+**Decided by:** Britta
+
+## 2026-12-08: Experiment cards revised after the baseline change
+**Canvas block:** 9
+**Decision:** Card 2 = linear regression with weekday × product group (42 categories, 41 columns), month × product group (58 columns: every occurring combination, January as reference per group) and a year trend, all as separate, additive effects. Card 6 becomes month vs. meteorological season (season adopted only if it passes rule R against card 2). Card 7 is compared with and blocked by card 2. Card 9 waits for the team's decision on which weather codes count as precipitation and adds check B. Card 12 (daily adjustment with recent sales) is reported for the manager's daily adjustment only; the Kaggle submission (card 15) uses the lag-free model. Card 1's text now describes what was built. Granularity and order otherwise unchanged; no extra check that guards against the old "same weekday last week" baseline.
+**Reason:** The card-1 baseline already contains the monthly pattern, so a regression with weekday × group and trend only would lose the summer wave and the seasonal-bread season and fail for a known reason. Additive effects rest on many days each, unlike the weekday × month × group cells (as few as 1 day). A model with recent sales cannot forecast the Kaggle year beyond its first week.
+**Limit:** The additive model assumes the weekly shape is the same in every month and that effects are in euros, not percent.
+**Alternatives considered:** Full weekday × month × group in card 2 (mostly rebuilds the card-1 averages); weekday × group + trend only (likely fails in croissants and seasonal bread); a check that forbids `last_week_reference()` outside card 1 (discarded).
+**Decided by:** Britta
+
 ## 2026-12-02: Card 1 result accepted
 **Canvas block:** 9, 10
 **Decision:** The card-1 baseline (average per product group × weekday × month) is accepted as the comparison point for all later cards: validation MAPE 21.96% overall; per group 18.74–25.45%, seasonal bread 54.31%.

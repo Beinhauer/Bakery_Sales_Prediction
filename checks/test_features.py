@@ -5,6 +5,7 @@
   (0_DataPreparation/holiday_feature.py).
 - Checks 6, H and 8 for filling the weather gaps, the feature temperature x product group and the
   temperature bands x product group (0_DataPreparation/temperature_feature.py).
+- Card 2 and check 8 for month x product group and the time trend (0_DataPreparation/group_month.py).
 
 The checks import the same code the notebooks run. Expected categories and hand-checked dates are
 written out here, independently of that code.
@@ -18,6 +19,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "0_DataPreparation"))
+from group_month import add_group_month, add_time_trend, one_hot_group_month  # noqa: E402
 from group_weekday import add_group_weekday, one_hot_group_weekday  # noqa: E402
 from holiday_feature import add_holiday_feature, one_hot_group_holiday, one_hot_holiday  # noqa: E402
 from temperature_feature import add_filled_weather, add_temp_bands, add_temp_group_interactions, band_columns  # noqa: E402
@@ -376,3 +378,74 @@ def test_band_later_sales_change_no_input(filled, planning_sunday):
     before = add_temp_bands(filled)[week][EXPECTED_BAND_COLS]
     after = add_temp_bands(changed)[week][EXPECTED_BAND_COLS]
     pd.testing.assert_frame_equal(before, after)
+
+
+# ---------------------------------------------------------------------------------------------
+# Month x product group and the time trend (card 2; decision 2026-12-08).
+# ---------------------------------------------------------------------------------------------
+
+# Independent source of truth: groups 1-5 sold in every month; seasonal bread (6) only Oct-Jan (glossary).
+EXPECTED_MONTH_COMBOS = [f"{g}_{m:02d}" for g in range(1, 6) for m in range(1, 13)] + [
+    f"6_{m:02d}" for m in (1, 10, 11, 12)
+]
+EXPECTED_MONTH_REFERENCES = [f"gm_{g}_01" for g in range(1, 7)]  # January in every group
+
+# Hand-calculated: years since 01.07.2013, counted as days / 365.25.
+HAND_CHECKED_TREND = {"2013-07-01": 0.0, "2017-07-01": 4.0, "2015-07-01": 730 / 365.25}
+
+
+@pytest.fixture(scope="module")
+def month_features(sales):
+    return add_group_month(sales)
+
+
+def test_month_fixed_64_categories(month_features):
+    """Card 2: exactly the 64 fixed (group, month) categories, months January-December, none missing."""
+    assert sorted(month_features["group_month"].cat.categories) == sorted(EXPECTED_MONTH_COMBOS)
+    assert len(month_features["group_month"].cat.categories) == 64
+    assert month_features["group_month"].notna().all()
+
+
+def test_month_category_matches_date_and_group(month_features):
+    """Card 2: each row's category is its own product group and the month of its date."""
+    expected = month_features["Warengruppe"].astype(str) + "_" + month_features["Datum"].dt.strftime("%m")
+    assert (month_features["group_month"].astype(str) == expected).all()
+
+
+def test_month_one_hot_exactly_one_per_row(month_features):
+    """Card 2: 64 columns, exactly one 1 per row; 58 without the January reference of each group."""
+    full = one_hot_group_month(month_features)
+    assert sorted(full.columns) == sorted(f"gm_{c}" for c in EXPECTED_MONTH_COMBOS)
+    assert (full.sum(axis=1) == 1).all()
+    reduced = one_hot_group_month(month_features, drop_reference=True)
+    assert reduced.shape[1] == 58
+    assert not set(EXPECTED_MONTH_REFERENCES) & set(reduced.columns)
+
+
+def test_month_every_combination_in_training(month_features):
+    """Card 2: every (group, month) combination occurs in the training period (Jul 2013 - Jul 2017)."""
+    train = month_features[month_features["Datum"] <= TRAIN_END]
+    assert set(EXPECTED_MONTH_COMBOS) <= set(train["group_month"].astype(str))
+
+
+def test_trend_hand_checked_values():
+    """Card 2: time trend = years since 01.07.2013, from the date alone."""
+    dates = pd.DataFrame({"Datum": pd.to_datetime(list(HAND_CHECKED_TREND))})
+    got = add_time_trend(dates)["trend"].tolist()
+    assert got == pytest.approx(list(HAND_CHECKED_TREND.values()))
+
+
+@pytest.mark.parametrize("planning_sunday", ["2014-03-02", "2016-11-27", "2017-12-31"])
+def test_month_and_trend_later_sales_change_no_input(sales, planning_sunday):
+    """Check 8: changing all sales after the planning Sunday changes no month or trend input."""
+    changed = sales.copy()
+    later = changed["Datum"] > planning_sunday
+    changed.loc[later, "Umsatz"] = changed.loc[later, "Umsatz"] * 10 + 1000
+
+    week = (sales["Datum"] > planning_sunday) & (sales["Datum"] <= pd.Timestamp(planning_sunday) + pd.Timedelta(days=7))
+    assert week.sum() > 0
+    for frame_before, frame_after in [
+        (one_hot_group_month(add_group_month(sales)), one_hot_group_month(add_group_month(changed))),
+        (add_time_trend(sales)[["trend"]], add_time_trend(changed)[["trend"]]),
+    ]:
+        pd.testing.assert_frame_equal(frame_before[week], frame_after[week])
