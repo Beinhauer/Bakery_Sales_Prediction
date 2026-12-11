@@ -17,7 +17,7 @@ Newest first. One entry per decision taken at a stop point.
 **Reason:** Only cakes can change (357 of 1,841 rows). The model learned +17 € on sunny Sep–Feb days (−4 € Mar–Aug), and the validation year shows the same direction, but cakes are already forecast too high on most days (level shift, card 10), so part of the gain comes from that error and the sunny Sep–Feb days (28) partly got worse.
 **Limit:** One validation year; the half-year split was chosen with knowledge that includes the validation year; observed weather. Not decided here: whether the split version stays a candidate for card 11, perhaps re-checked after card 10 — team decision.
 **Alternatives considered:** Keeping the split version because the cake gain is outside noise (bootstrap −0.42 to −0.04 points): rejected under the rule as written.
-**Decided by:** card-8 rule applied by the agent, verdict to be confirmed by Britta; card-11 question open for the team.
+**Decided by:** Britta (verdict confirmed 2026-12-11, card-8 rule applied as written); card-11 question open for the team.
 
 ## 2026-12-11: Britta's change to the linear model: sunny days × cakes (card 8), two versions
 **Canvas block:** 9
