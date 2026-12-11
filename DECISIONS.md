@@ -11,6 +11,23 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-11: Card 8 (sunny days × cakes) not adopted
+**Canvas block:** 9, 10
+**Decision:** Card 8 fails its rule (rule R + cake MAPE must drop): overall validation MAPE 22.02% (one flag) and 21.97% (split Sep–Feb / Mar–Aug) against 22.02% for card 2 without trend; rule R needs ≤ 21.52%. The split version lowers the cake MAPE (19.61 → 19.37) and no group gets worse, but the gain is too small. Sunny days × cakes is not added to the comparison model; card 1 remains the forecast to use.
+**Reason:** Only cakes can change (357 of 1,841 rows). The model learned +17 € on sunny Sep–Feb days (−4 € Mar–Aug), and the validation year shows the same direction, but cakes are already forecast too high on most days (level shift, card 10), so part of the gain comes from that error and the sunny Sep–Feb days (28) partly got worse.
+**Limit:** One validation year; the half-year split was chosen with knowledge that includes the validation year; observed weather. Not decided here: whether the split version stays a candidate for card 11, perhaps re-checked after card 10 — team decision.
+**Alternatives considered:** Keeping the split version because the cake gain is outside noise (bootstrap −0.42 to −0.04 points): rejected under the rule as written.
+**Decided by:** card-8 rule applied by the agent, verdict to be confirmed by Britta; card-11 question open for the team.
+
+## 2026-12-11: Britta's change to the linear model: sunny days × cakes (card 8), two versions
+**Canvas block:** 9
+**Decision:** For the course step "card 2 plus your change", Britta adds **sunny days × cakes** (hypothesis 4, card 8), not weekday × product group as reported earlier (that interaction is already part of card 2). Detailed card `issues/018-card08-sun-cakes-britta.md`, notebook `3_Model/britta-sun-cakes.ipynb`. Two versions on top of the card-2 model without trend, each run separately: **(a)** one flag `sun_x_cakes` = 1 on cake rows on a sunny day (cloud cover ≤ 2 octas after filling), else 0 (100 inputs); **(b)** the same flag split by half-year, `sun_x_cakes_sep_feb` and `sun_x_cakes_mar_aug` (101 inputs). Decision rule as on card 8: rule R against card 2 without trend (the best linear card so far; card 7 was not adopted), plus the cake MAPE must drop; if both versions pass, keep the lower overall MAPE. Reported next to card 1 with a second verdict under the success rule (canvas block 4).
+**Reason:** Britta's week-4 analysis (`1_DatasetCharacteristics/britta-sun.ipynb`) found the sun effect only in autumn (+9% median) and winter (+14%), not in spring (+4%, not significant) or summer (−2%). One flag would average these; version (b) lets the model learn the two halves separately.
+**Limit:** The half-year split in (b) was chosen from a finding that used all data up to July 2018, including the validation year, so (b) is slightly favoured on validation. Version (a) is free of this. Observed cloud cover is used (canvas block 6).
+**Alternatives considered:** Only the single flag (as card 8 was written); only the split version; four season columns (spring and summer showed no effect, so two halves keep the inputs fewer).
+**Decided by:** Britta
+
+
 ## 2026-12-11: Card 7 (temperature × product group) not adopted under rule R
 **Canvas block:** 9, 10
 **Decision:** Card 7 fails rule R: overall validation MAPE 22.00% (straight line) and 21.94% (bands) against 22.02% for card 2 without trend; rule R needs ≤ 21.52%. No product group is more than 1 point worse. Temperature is not added to the comparison model; card 1 remains the forecast to use. Card 2 without trend stays the comparison model for cards 3–9.
@@ -21,7 +38,7 @@ Newest first. One entry per decision taken at a stop point.
 
 ## 2026-12-11: Who adds which change to the linear model (card 2 + one change)
 **Canvas block:** 9
-**Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** weekday × product group (as reported by Mercy; to be confirmed by Britta). **Romina, Phelgon:** not yet recorded.
+**Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** weekday × product group (as reported by Mercy; to be confirmed by Britta; superseded 2026-12-11: Britta takes sunny days × cakes, card 8, see the entry above). **Romina, Phelgon:** not yet recorded.
 **Reason:** Course instruction: one change per person, written into the decision log.
 **Alternatives considered:** Numbering Mercy's card "card 2" (clashes with the existing card 2, Britta's linear regression).
 **Decided by:** Mercy; Britta's part pending her confirmation.
