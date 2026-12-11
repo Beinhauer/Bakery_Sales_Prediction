@@ -4,7 +4,6 @@ This file tells coding agents (Claude Code, Codex, Cursor, …) what this projec
 
 ## Team
 
-Romina: tbd
 Mercy: tbd
 Phelgon: tbd
 Britta: tbd

@@ -36,7 +36,7 @@ To add your result:
 |---|---|---|---|---|
 | 1 | Sales are higher during Kiel Week than on comparable days. | Mercy | **No:** compared with other summer days, sales differ by only −9% to +2% | first answer |
 | 2 | Public holidays (except Kiel Week) influence sales. | Phelgon | **Yes:** open holidays +42% vs. the same weekday; bread falls, other groups rise | first answer |
-| 3 | Sales are lower during school holidays. | Romina | *still open* | open |
+| 3 | Sales are lower during school holidays. | *not assigned* | *still open* | open |
 | 4 | Cake sales are higher on sunny days. | Britta | **Partly:** yes in autumn (+9%) and winter (+14%), not in spring and summer | first answer |
 
 These are links found in past sales, not yet proven causes. Details from page 2.
@@ -135,7 +135,7 @@ All figures are **turnover** (money taken), not pieces.
 
 ### Hypothesis 3: Are sales lower during school holidays?
 
-*Owner: Romina · Source: notebook still to be linked*
+*Owner: not assigned · Source: notebook still to be linked*
 
 *Still open.*
 
