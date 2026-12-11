@@ -10,15 +10,37 @@ Regression
 
 ### Results Summary
 
--   **Best Model:** [Name of the best-performing model]
--   **Evaluation Metric:** MAPE
+-   **Best Model:** Card 3: linear regression (weekday × product group + month × product group) + holidays × product group ([notebook](3_Model/phelgon-holidays.ipynb))
+-   **Evaluation Metric:** MAPE on the validation year 01.08.2017 – 31.07.2018: **21.10%** over all rows
 -   **Result by Category** (Identifier):
-    -   **Bread** (1): [XX]%
-    -   **Rolls** (2): [XX]%
-    -   **Croissant** (3): [XX]%
-    -   **Confectionery** (4): [XX]%
-    -   **Cake** (5): [XX]%
-    -   **Seasonal Bread** (6): [XX]%
+    -   **Bread** (1): 18.36%
+    -   **Rolls** (2): 17.81%
+    -   **Croissant** (3): 20.55%
+    -   **Confectionery** (4): 24.74%
+    -   **Cake** (5): 19.22%
+    -   **Seasonal Bread** (6): 51.87%
+
+## For the operations manager
+
+-   On the day before a public holiday closure, sales are higher than on a normal day for bread, rolls, croissants and cakes; confectionery barely changes and seasonal bread sells less.
+-   On average days, the forecast is 1 %pt better than the initial forecast and 8 %pt better around holidays.
+-   Predicted sales on Christmas Eve to New Year's Eve are off by about 30% and stay uncertain.
+
+Validation MAPE (average percentage error, lower is better) on the validation year 01.08.2017 – 31.07.2018:
+
+| | Card 1: initial forecast (average per group × weekday × month) | Linear model (card 2 without trend) | Card 3: linear model + holidays × group (forecast to use) |
+|---|---|---|---|
+| **All rows** | 21.96% | 22.02% | **21.10%** |
+| Bread | 19.93% | 19.80% | 18.36% |
+| Rolls | 18.74% | 19.11% | 17.81% |
+| Croissants | 21.01% | 21.48% | 20.55% |
+| Confectionery | 25.45% | 24.91% | 24.74% |
+| Cakes | 19.58% | 19.61% | 19.22% |
+| Seasonal bread | 54.31% | 55.10% | 51.87% |
+| Days around public holidays (64 rows) | 32.27% | 33.68% | 23.93% |
+| Christmas Eve to New Year's Eve (32 rows) | 35.79% | 33.40% | 30.34% |
+
+One validation year only; the small segments (holidays, Christmas week) are hints. Details: [`experiments/LOG.md`](experiments/LOG.md), decisions: [`DECISIONS.md`](DECISIONS.md).
 
 ## Documentation
 

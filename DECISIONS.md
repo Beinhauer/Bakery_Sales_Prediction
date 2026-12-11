@@ -11,6 +11,20 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-11: Recommendation for the operations manager signed off (card 3)
+**Canvas block:** 11
+**Decision:** Canvas block 11 and the README section "For the operations manager" get three statements based on card 3: (1) on the day before a public holiday closure, bread, rolls, croissants and cakes sell more than on a normal day, confectionery barely changes and seasonal bread sells less; (2) on average days the forecast is 1 %pt better than the initial forecast (card 1: 21.96 → 21.10%) and 8 %pt better around holidays (32.27 → 23.93%); (3) Christmas Eve to New Year's Eve stays uncertain (30.34%). The README shows the validation MAPE of card 1, the linear model (card 2 without trend) and card 3.
+**Reason:** Card 3 is the forecast to use (entry "Card 3 replaces card 1 as the forecast to use"). Statement 1 was first drafted as "drive the sales in all product groups"; changed because the learned effects are not positive for all groups (confectionery +4 €, seasonal bread −26 €) and are associations, not causes.
+**Alternatives considered:** The draft decision memo (recommendation to use card 3 from the next weekly plan); not used for block 11.
+**Decided by:** Britta (for the team)
+
+## 2026-12-11: Card 3 replaces card 1 as the forecast to use
+**Canvas block:** 9, 10
+**Decision:** The team accepts **card 3** (card 2 without trend + holidays × product group, 117 inputs) as the forecast to use for the manager, in place of the card-1 baseline. Answers the open point in the entry "Card 3 (holidays × product group) adopted; finding accepted". Not decided here: whether cards 4–9 now compare against card 3, whether card 3 is submitted to Kaggle, and the recommendation for canvas block 11 (draft memo pending).
+**Reason:** Card 3 is the first card that is lower than card 1 in all 6 product groups (success rule, canvas block 4): validation MAPE 21.10% vs. 21.96% overall, days around holidays 23.93% vs. 32.27%. Its inputs come from the calendar only, so they are known in advance.
+**Alternatives considered:** Keeping card 1 until more cards are done (card 3 already meets the success rule).
+**Decided by:** the team (reported by Britta)
+
 ## 2026-12-11: Card 3 (holidays × product group) adopted; finding accepted
 **Canvas block:** 9, 10
 **Decision:** **Forecast: adopted.** Card 3 passes its rule: overall validation MAPE 21.10% (≤ 21.52%; card 2 without trend 22.02%), no product group worse than card 2 (largest change −0.17 points), MAPE on the 64 rows around holidays 23.93% (< 33.68%). It is also lower than card 1 in all 6 product groups (success rule, canvas block 4). **Finding: accepted** (review without blocking findings). Holidays × group joins the comparison model: card 2 without trend + holidays × group (117 inputs) is the best linear card so far.
@@ -53,7 +67,7 @@ Newest first. One entry per decision taken at a stop point.
 
 ## 2026-12-11: Who adds which change to the linear model (card 2 + one change)
 **Canvas block:** 9
-**Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** sunny days × cakes, card 8 (her entry "Card 8 (sunny days × cakes) not adopted"; first recorded here by mistake as weekday × product group). **Phelgon:** holidays × product group, card 3 (his entry "Phelgon's change to the linear model"). **Romina:** not yet recorded.
+**Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** sunny days × cakes, card 8 (her entry "Card 8 (sunny days × cakes) not adopted"; first recorded here by mistake as weekday × product group). **Phelgon:** holidays × product group, card 3 (his entry "Phelgon's change to the linear model").
 **Reason:** Course instruction: one change per person, written into the decision log.
 **Alternatives considered:** Numbering Mercy's card "card 2" (clashes with the existing card 2, Britta's linear regression).
 **Decided by:** Mercy for her own part; Britta and Phelgon confirmed theirs in their own entries (2026-12-11).
