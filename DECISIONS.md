@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-11: Card 7 (temperature × product group) not adopted under rule R
+**Canvas block:** 9, 10
+**Decision:** Card 7 fails rule R: overall validation MAPE 22.00% (straight line) and 21.94% (bands) against 22.02% for card 2 without trend; rule R needs ≤ 21.52%. No product group is more than 1 point worse. Temperature is not added to the comparison model; card 1 remains the forecast to use. Card 2 without trend stays the comparison model for cards 3–9.
+**Reason:** The gain is far below 0.5 points and within noise (bootstrap 95% intervals contain 0). Only croissants and confectionery can change (714 of 1,841 rows). In the training data croissants do rise with temperature (bands: +42 € on hot vs. cold days, p < 0.0001), but the effect barely changes validation errors; confectionery shows no reliable effect.
+**Limit:** One validation year; observed weather; `hot` band 40 validation days. Not decided here: whether temperature (croissants, bands) stays a candidate for card 11 (combine) — team decision.
+**Alternatives considered:** Keeping the bands version because it is 0.02 points better than card 1 (rejected: noise, and the rule compares with card 2 without trend).
+**Decided by:** Mercy (applying rule R); card-11 question open for the team.
+
 ## 2026-12-11: Who adds which change to the linear model (card 2 + one change)
 **Canvas block:** 9
 **Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** weekday × product group (as reported by Mercy; to be confirmed by Britta). **Romina, Phelgon:** not yet recorded.

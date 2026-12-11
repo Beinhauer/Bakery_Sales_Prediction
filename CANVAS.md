@@ -124,7 +124,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 4. [+ Kiel Week × group](issues/005-card04-kiel-week.md) (H1) · 2
 5. [+ New Year's Eve](issues/006-card05-new-years-eve.md) · 2
 6. [Month vs. season × group](issues/007-card06-season.md) · 2
-7. [+ Temperature × group](issues/008-card07-temperature.md) · 2 · owner Mercy, detailed card [017](issues/017-card07-temperature-mercy.md)
+7. ❌ [+ Temperature × group](issues/008-card07-temperature.md) · 2 · owner Mercy, detailed card [017](issues/017-card07-temperature-mercy.md) · MAPE 22.00% (line) / 21.94% (bands), not adopted (rule R needs ≤ 21.52%)
 8. [+ Sunny days × cakes](issues/009-card08-sun-cakes.md) (H4) · 2
 9. [+ Precipitation](issues/010-card09-precipitation.md) · 2, team decision on weather codes
 10. [Train from Aug 2015 only](issues/011-card10-train-from-2015.md) · 11
@@ -138,6 +138,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 <!-- What we learned, how sure we are, and what the data cannot tell. -->
 - **Card 1 (accepted 2026-12-02):** a simple average per product group, weekday and month is off by about **22%** on an average day of the validation year (18.7–25.5% per group). It is weakest for seasonal bread (54%), Christmas (36%) and days around public holidays (32%). Rolls and cakes are forecast too high on most days, probably because of the lower level since Aug 2015. "Same weekday last week" is about as good overall, and better for rolls. One validation year only, so these are estimates without a range.
 - **Card 2 (not adopted, 2026-12-08):** a model that adds up a weekday effect and a month effect per product group is no better than the averages of card 1 (22.02% vs. 21.96%; the small differences are within noise). Adding one downward trend for all groups made it worse (23.1%). In the one validation year it helped rolls and cakes, which stayed about 10–15% lower from 2015/16, but it forecast bread, confectionery and seasonal bread 23–37% too low on a typical day: bread and croissants dipped and partly came back, confectionery and seasonal bread stayed flat. So the drop looks more like a step that differs by product group than a steady decline (5 yearly averages, the last one from the validation year; a hint, not proof). Card 10 tests training from Aug 2015 only. **For the manager nothing changes yet: card 1 remains the forecast to use.** One validation year only, so these are estimates without a range; small segments (Kiel Week, Christmas, holidays) are hints.
+- **Card 7 (not adopted, 2026-12-11, Mercy):** adding the day's temperature for croissants and confectionery barely changes the forecast: 21.94% at best vs. 22.02% without it (within noise). Croissants do sell more on warm days (about +42 € on a hot vs. a cold day in the same month and weekday, clear in the training data), but the month already carries most of that pattern; confectionery shows no reliable temperature effect. Results use observed weather, so they would be slightly worse with a real forecast. **For the manager nothing changes: card 1 remains the forecast to use.**
 
 ### 11. Recommendation 👤
 <!-- What the decision-maker should do, under which conditions. Signed off by the team. -->
