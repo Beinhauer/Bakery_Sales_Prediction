@@ -2,7 +2,7 @@
 
 Labels: experiment, ready-for-agent
 
-Status: closed (2026-12-11), **not adopted** (FAIL under rule R). Result: `experiments/LOG.md` (card 7, Mercy), notebook `3_Model/mercy-temperature.ipynb`. Overall MAPE 22.00% (line) and 21.94% (bands) vs. 22.02% for card 2 without trend; needs ≤ 21.52%. No group more than 1 point worse. Whether temperature is a candidate for card 11 is open for the team.
+Status: closed (2026-12-11), **not adopted** (FAIL under rule R). Result: `experiments/LOG.md` (card 7, Mercy), notebook `3_Model/mercy-temperature.ipynb`. Overall MAPE 22.00% (line) and 21.94% (bands) vs. 22.02% for card 2 without trend; needs ≤ 21.52%. No group more than 1 point worse. Second verdict (success rule, canvas block 4, vs. card 1 in every group): FAIL, lower only in bread and confectionery. Kaggle file (bands, not submitted): `3_Model/submission_card07_mercy_temperature_bands.csv`. Whether temperature is a candidate for card 11 is open for the team.
 
 Owner: Mercy. Part of the analysis plan [001](001-forecast-plan.md). Log the result in `experiments/LOG.md`.
 Detailed version of [Card 7](008-card07-temperature.md) for the course step "card 2 plus your change"; same number, same comparison model, same rule. Britta's card 008 is left unchanged.

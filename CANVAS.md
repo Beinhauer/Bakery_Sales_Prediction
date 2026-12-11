@@ -124,7 +124,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 4. [+ Kiel Week × group](issues/005-card04-kiel-week.md) (H1) · 2
 5. [+ New Year's Eve](issues/006-card05-new-years-eve.md) · 2
 6. [Month vs. season × group](issues/007-card06-season.md) · 2
-7. ❌ [+ Temperature × group](issues/008-card07-temperature.md) · 2 · owner Mercy, detailed card [017](issues/017-card07-temperature-mercy.md) · MAPE 22.00% (line) / 21.94% (bands), not adopted (rule R needs ≤ 21.52%)
+7. ❌ [+ Temperature × group](issues/008-card07-temperature.md) · 2 · owner Mercy, detailed card [017](issues/017-card07-temperature-mercy.md) · MAPE 22.00% (line) / 21.94% (bands), not adopted (rule R needs ≤ 21.52%); vs. card 1: not lower in every group; Kaggle file written, not submitted
 8. [+ Sunny days × cakes](issues/009-card08-sun-cakes.md) (H4) · 2
 9. [+ Precipitation](issues/010-card09-precipitation.md) · 2, team decision on weather codes
 10. [Train from Aug 2015 only](issues/011-card10-train-from-2015.md) · 11

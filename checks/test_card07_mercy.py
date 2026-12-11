@@ -136,3 +136,34 @@ def test_other_groups_same_as_card2(val_pred, card2_pred):
     np.testing.assert_allclose(
         val_pred.loc[keep, "prediction"].values, card2_pred.loc[keep, "prediction"].values, atol=1e-6
     )
+
+
+# Check C (Kaggle file): written out from Kaggle's test.csv (kept outside the repository, decision 2026-12-02).
+N_KAGGLE_ROWS = 1830
+
+
+@pytest.fixture(scope="module")
+def template():
+    from baseline import KAGGLE_TEMPLATE
+
+    if not KAGGLE_TEMPLATE.exists():
+        pytest.skip(f"Kaggle test.csv not found at {KAGGLE_TEMPLATE} (kept outside the repository)")
+    return pd.read_csv(KAGGLE_TEMPLATE)
+
+
+@pytest.fixture(scope="module")
+def known():
+    return build_dataset()
+
+
+def test_kaggle_ids_equal_template(known, template, version):
+    """Check C: same ids as Kaggle's test.csv (same set, count, no duplicates), no missing values, all > 0."""
+    from temperature_model import kaggle_predictions_temp
+
+    sub = kaggle_predictions_temp(known, template, version)
+    assert list(sub.columns) == ["id", "umsatz"]
+    assert len(sub) == len(template) == N_KAGGLE_ROWS
+    assert sub["id"].is_unique
+    assert set(sub["id"]) == set(template["id"])
+    assert sub["umsatz"].notna().all()
+    assert (sub["umsatz"] > 0).all()

@@ -58,3 +58,17 @@ def predict_temp(model, rows):
     X = design_matrix_temp(rows, model.version_)[list(model.feature_names_in_)]
     out["prediction"] = model.predict(X)
     return out
+
+
+def kaggle_predictions_temp(known, template, version):
+    """Return the Kaggle file (`id,umsatz`) for the rows of `template`, model fitted on all `known` sales.
+
+    The Kaggle days get the observed daily weather, gaps filled as in prepare_data (decision 2026-11-18).
+    """
+    from prepare_data import load_raw
+    from temperature_feature import add_filled_weather
+
+    _, weather, _ = load_raw()
+    rows = add_filled_weather(template.assign(Datum=pd.to_datetime(template["Datum"])), weather)
+    pred = predict_temp(fit_temp(known, version), rows)
+    return pd.DataFrame({"id": pred["id"], "umsatz": pred["prediction"]})
