@@ -11,6 +11,13 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-11: Who adds which change to the linear model (card 2 + one change)
+**Canvas block:** 9
+**Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** weekday × product group (as reported by Mercy; to be confirmed by Britta). **Romina, Phelgon:** not yet recorded.
+**Reason:** Course instruction: one change per person, written into the decision log.
+**Alternatives considered:** Numbering Mercy's card "card 2" (clashes with the existing card 2, Britta's linear regression).
+**Decided by:** Mercy; Britta's part pending her confirmation.
+
 ## 2026-12-08: Card 2 not adopted; the linear model without trend is the comparison model for cards 3–9
 **Canvas block:** 9, 10
 **Decision:** Card 2 (linear regression with weekday × group, month × group and a shared time trend) is not adopted: it is worse than card 1 in bread, croissants and confectionery. The same model **without the trend** (99 inputs; validation MAPE 22.02%) is the model the feature cards 3–9 add to and are compared with (rule R). It is **not better** than card 1: slightly worse in 4 of 6 groups (at most 0.8 points) and 0.06 points worse overall; in the review's bootstrap over validation days every per-group difference lies within noise (95% intervals contain 0). It is the comparison model only, not a new best; card 1 remains the forecast to use. The level shift around 2015 is left to card 10 (train from Aug 2015 only). Its MAPE per group is fixed by check E in `checks/test_card02.py`.
