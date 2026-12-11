@@ -11,6 +11,13 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-11: Phelgon's change to the linear model: holidays × product group (card 3)
+**Canvas block:** 9
+**Decision:** For the course step "card 2 plus your change", Phelgon adds **holiday category × product group** (hypothesis 2, card 3), Phelgon's week-4 feature (`0_DataPreparation/holiday_feature.py`, confirmed 2026-12-02, check G), on top of the card-2 model without trend. Notebook `3_Model/phelgon-holidays.ipynb`, own Kaggle file; detailed card and decision rule to follow with `/to-experiments` (against the best linear card so far, reported next to card 1). Completes Phelgon's part of the entry "Who adds which change to the linear model" (2026-12-11).
+**Reason:** Course instruction: one change per person. Holidays show the clearest effects per group in the training years (open holidays: bread 0.55×, rolls/croissants/confectionery 1.65–1.80×; day before a closure: bread 1.66×), and days around holidays are the weakest segment of card 1 (MAPE 32.27%, 64 validation rows). The feature depends only on the date, so it covers every Kaggle test id.
+**Alternatives considered:** Kiel Week × group (card 4) or New Year's Eve (card 5): not Phelgon's week-4 feature.
+**Decided by:** Phelgon
+
 ## 2026-12-11: Card 8 (sunny days × cakes) not adopted
 **Canvas block:** 9, 10
 **Decision:** Card 8 fails its rule (rule R + cake MAPE must drop): overall validation MAPE 22.02% (one flag) and 21.97% (split Sep–Feb / Mar–Aug) against 22.02% for card 2 without trend; rule R needs ≤ 21.52%. The split version lowers the cake MAPE (19.61 → 19.37) and no group gets worse, but the gain is too small. Sunny days × cakes is not added to the comparison model; card 1 remains the forecast to use.
