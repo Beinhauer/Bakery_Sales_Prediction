@@ -45,10 +45,10 @@ Newest first. One entry per decision taken at a stop point.
 
 ## 2026-12-11: Who adds which change to the linear model (card 2 + one change)
 **Canvas block:** 9
-**Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** weekday × product group (as reported by Mercy; to be confirmed by Britta; superseded 2026-12-11: Britta takes sunny days × cakes, card 8, see the entry above). **Romina, Phelgon:** not yet recorded.
+**Decision:** Course step "card 2 plus your change": each person adds one change to the card-2 model without trend. **Mercy:** temperature × product group (her week-4 feature), card 7, detailed in `issues/017-card07-temperature-mercy.md`, notebook `3_Model/mercy-temperature.ipynb`, decision rule R against card 2 without trend, reported next to card 1. **Britta:** sunny days × cakes, card 8 (her entry "Card 8 (sunny days × cakes) not adopted"; first recorded here by mistake as weekday × product group). **Phelgon:** holidays × product group, card 3 (his entry "Phelgon's change to the linear model"). **Romina:** not yet recorded.
 **Reason:** Course instruction: one change per person, written into the decision log.
 **Alternatives considered:** Numbering Mercy's card "card 2" (clashes with the existing card 2, Britta's linear regression).
-**Decided by:** Mercy; Britta's part pending her confirmation.
+**Decided by:** Mercy for her own part; Britta and Phelgon confirmed theirs in their own entries (2026-12-11).
 
 ## 2026-12-08: Card 2 not adopted; the linear model without trend is the comparison model for cards 3–9
 **Canvas block:** 9, 10
