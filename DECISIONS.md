@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-11: Card 3 (holidays × product group) adopted; finding accepted
+**Canvas block:** 9, 10
+**Decision:** **Forecast: adopted.** Card 3 passes its rule: overall validation MAPE 21.10% (≤ 21.52%; card 2 without trend 22.02%), no product group worse than card 2 (largest change −0.17 points), MAPE on the 64 rows around holidays 23.93% (< 33.68%). It is also lower than card 1 in all 6 product groups (success rule, canvas block 4). **Finding: accepted** (review without blocking findings). Holidays × group joins the comparison model: card 2 without trend + holidays × group (117 inputs) is the best linear card so far.
+**Reason:** Change vs. card 2 −0.92 points, bootstrap 95% [−1.29, −0.55], beyond noise and beyond the 0.5-point bar. Holiday days improve most (33.68 → 23.93%); normal days in holiday months improve too (21.60 → 21.00%), because the extreme holiday days no longer pull the weekday and month averages (diagnosis in `experiments/LOG.md`).
+**Limit:** One validation year with 12 special days (3 open holidays); learned effects are associations, not causes; Reformation Day on the closed list comes from the validation year (without its 2 days: −0.82 points); one negative seasonal-bread forecast (30.10.2017). Not decided here: whether card 3 replaces card 1 as the forecast to use and is submitted to Kaggle, and whether cards 4–9 now compare against card 3 — team call.
+**Alternatives considered:** Rule R only (also passed); a two-step model that keeps normal days equal to card 2 (not "card 2 + one change").
+**Decided by:** Phelgon (verdicts); adoption as the team's forecast open for the team call.
+
 ## 2026-12-11: Phelgon's change to the linear model: holidays × product group (card 3)
 **Canvas block:** 9
 **Decision:** For the course step "card 2 plus your change", Phelgon adds **holiday category × product group** (hypothesis 2, card 3), Phelgon's week-4 feature (`0_DataPreparation/holiday_feature.py`, confirmed 2026-12-02, check G), on top of the card-2 model without trend. Notebook `3_Model/phelgon-holidays.ipynb`, own Kaggle file; detailed card `issues/019-card03-holidays-phelgon.md` (one version, 117 inputs). Decision rule: rule R against card 2 without trend (overall ≤ 21.52%, no product group more than 1 point worse) **and** the MAPE on the 64 validation rows around holidays must drop (< 33.68%); reported next to card 1 (success rule). Completes Phelgon's part of the entry "Who adds which change to the linear model" (2026-12-11).

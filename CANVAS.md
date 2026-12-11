@@ -117,10 +117,10 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 
 ### 9. Experiments 🤖
 <!-- Experiment cards and their status; best result so far vs. baseline. Link experiments/LOG.md. -->
-15 cards approved by Britta (2026-12-02), revised 2026-12-08 after the baseline change (cards 2, 6, 7, 9, 12, 15); cards 1, 2, 7 and 8 done, the rest open. Decision rule R: overall validation MAPE at least 0.5 points lower, no product group more than 1 point worse (`DECISIONS.md` 2026-12-02). Results: [`experiments/LOG.md`](experiments/LOG.md). Best so far: the card-1 baseline, validation MAPE 22.0% overall; comparison model for cards 3–9: the card-2 model without trend, 22.02% (not better than card 1, within noise; decision 2026-12-08).
+15 cards approved by Britta (2026-12-02), revised 2026-12-08 after the baseline change (cards 2, 6, 7, 9, 12, 15); cards 1, 2, 3, 7 and 8 done, the rest open. Decision rule R: overall validation MAPE at least 0.5 points lower, no product group more than 1 point worse (`DECISIONS.md` 2026-12-02). Results: [`experiments/LOG.md`](experiments/LOG.md). Best so far: the card-1 baseline, validation MAPE 22.0% overall; comparison model for cards 3–9: the card-2 model without trend, 22.02% (not better than card 1, within noise; decision 2026-12-08). Best linear card: card 3 (card 2 without trend + holidays × group), 21.10%, lower than card 1 in every group (2026-12-11); whether it replaces card 1 as the forecast to use is for the team call.
 1. ✅ [End-to-end baseline](issues/002-card01-end-to-end-baseline.md) · blocked by: none · MAPE 22.0%
 2. ❌ [Linear regression: weekday × group + month × group + year trend](issues/003-card02-linear-regression.md) · 1 · MAPE 23.1%, not adopted; without trend 22.02% (not better than card 1) → comparison model
-3. [+ Holidays × group](issues/004-card03-holidays.md) (H2) · 2 · owner Phelgon, detailed card [019](issues/019-card03-holidays-phelgon.md) · rule R + holiday-day MAPE must drop
+3. ✅ [+ Holidays × group](issues/004-card03-holidays.md) (H2) · 2 · owner Phelgon, detailed card [019](issues/019-card03-holidays-phelgon.md) · rule R + holiday-day MAPE must drop · MAPE 21.10%, adopted (holiday days 33.68 → 23.93%); vs. card 1: lower in all 6 groups; finding accepted; Kaggle file written, not submitted
 4. [+ Kiel Week × group](issues/005-card04-kiel-week.md) (H1) · 2
 5. [+ New Year's Eve](issues/006-card05-new-years-eve.md) · 2
 6. [Month vs. season × group](issues/007-card06-season.md) · 2
