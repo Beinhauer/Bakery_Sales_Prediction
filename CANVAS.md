@@ -130,7 +130,10 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
 10. [Train from Aug 2015 only](issues/011-card10-train-from-2015.md) · 11
 11. [Combine the winning features](issues/012-card11-combine.md) · 3–9
 12. [Daily adjustment with today's sales](issues/013-card12-daily-adjustment.md) (question 2; manager only, not for Kaggle) · 11
-13. [Neural network](issues/014-card13-neural-network.md) · 11, compute budget (open)
+13. [Neural network](issues/014-card13-neural-network.md) · detailed card [020](issues/020-card13-network.md) (decision 2026-12-15): card-3 inputs (117), BatchNormalization → 2 × Dense 16 ReLU → Dense 1, MSE, Adam, batch 32, ≤ 300 epochs, early stopping on validation loss (patience 20), scaled sales, 3 seeds · rule R vs. card 3 (mean over seeds ≤ 20.60%) · blocked by: 3 (done) · folder `3_Model/network/`
+    - 13a. [Lever inputs](issues/021-card13a-network-inputs-phelgon.md) · owner Phelgon · 13
+    - 13b. [Lever learning rate](issues/022-card13b-network-learning-rate-britta.md) · owner Britta · 13
+    - 13c. [Lever regularisation](issues/023-card13c-network-regularisation-mercy.md) · owner Mercy · 13
 14. [Forecast ranges](issues/015-card14-ranges.md) · 11
 15. [Final test run and Kaggle submission](issues/016-card15-final-test.md) · 10, 12, 13, 14
 

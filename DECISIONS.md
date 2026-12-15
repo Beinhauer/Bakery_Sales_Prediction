@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-15: Network card 13 fixed; levers and owners
+**Canvas block:** 9
+**Decision:** Detailed card 13 (`issues/020-card13-network.md`): the 117 card-3 inputs (all features adopted so far); `BatchNormalization` → `Dense(16, relu)` → `Dense(16, relu)` → `Dense(1)` without activation; loss MSE; Adam (Keras default learning rate 0.001); Keras default batch size (32); at most 300 epochs; early stopping on the validation loss, patience 20, best weights restored; sales standardised with training mean and standard deviation. Compute budget: 3 seeds (0, 1, 2) per configuration. Decision rule: rule R against the best card so far (card 3, 21.10%) on the same validation rows as card 1, mean over seeds, gain larger than the spread across seeds; reported next to card 1. Blocked by card 3 instead of card 11. Lever cards, each with one change on top of card 13: inputs → Phelgon (13a, `issues/021-…`), learning rate → Britta (13b, `issues/022-…`), regularisation → Mercy (13c, `issues/023-…`). Everything in `3_Model/network/`.
+**Reason:** Course step 3 (neural network), started with the features adopted so far rather than waiting for card 11. 3 seeds is the minimum of the training protocol for comparing configurations.
+**Risk:** Early stopping watches the validation year, the same rows that decide the card, so the result is slightly optimistic; the lever cards add more tries on the same year.
+**Alternatives considered:** Early stopping on the last training year (Aug 2016 – Jul 2017), which keeps the validation year for judging only (less training data); 1 or 5 seeds; patience 10 or 50; one card with the levers listed instead of three lever cards.
+**Decided by:** Britta (for the team)
+
 ## 2026-12-11: Recommendation for the operations manager signed off (card 3)
 **Canvas block:** 11
 **Decision:** Canvas block 11 and the README section "For the operations manager" get three statements based on card 3: (1) on the day before a public holiday closure, bread, rolls, croissants and cakes sell more than on a normal day, confectionery barely changes and seasonal bread sells less; (2) on average days the forecast is 1 %pt better than the initial forecast (card 1: 21.96 → 21.10%) and 8 %pt better around holidays (32.27 → 23.93%); (3) Christmas Eve to New Year's Eve stays uncertain (30.34%). The README shows the validation MAPE of card 1, the linear model (card 2 without trend) and card 3.
