@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-22: Card 13 not adopted; card 13d (without BatchNormalization) becomes the starting network
+**Canvas block:** 9
+**Decision:** Card 13 is logged exactly as written: **not adopted** under rule R (mean validation MAPE 29.88% over seeds 0–2, range 28.09–32.65%, vs. 21.10% for card 3; every group worse). Its cause, `BatchNormalization` on the rare 0/1 inputs (diagnosis in `experiments/LOG.md`, card 13), is fixed on a **new card 13d** (`issues/024-card13d-network-without-batchnorm.md`): the same network with that one layer removed, same training, 3 seeds, rule R against card 3. Cards 13a–13c start from card 13d instead of card 13. A permanent guard check (`checks/test_card13_network.py`): the MSE on the training rows in prediction mode is at most 1.25 × the reported training loss; marked as an expected failure for card 13, a plain check for card 13d.
+**Reason:** The card-13 network trains in a different way from how it forecasts (forecasts on its own training rows: 0.34 vs. reported training loss 0.16, standardised MSE), so early stopping keeps epoch 1–2. Changing the architecture of card 13 after the run would make the card's result depend on what the validation year showed; a new card keeps card 13's result as it is.
+**Risk:** The diagnosis trained the network without BatchNormalization once on the validation year (seed 0, 12 epochs: validation loss 0.141 vs. 0.140 for card 3), one more look at that year; card 13d must say so.
+**Alternatives considered:** Amending card 13 (drop BatchNormalization, re-run, apply rule R); logging only and leaving the architecture for the team call.
+**Decided by:** Britta
+
 ## 2026-12-15: Network card 13 fixed; levers and owners
 **Canvas block:** 9
 **Decision:** Detailed card 13 (`issues/020-card13-network.md`): the 117 card-3 inputs (all features adopted so far); `BatchNormalization` → `Dense(16, relu)` → `Dense(16, relu)` → `Dense(1)` without activation; loss MSE; Adam (Keras default learning rate 0.001); Keras default batch size (32); at most 300 epochs; early stopping on the validation loss, patience 20, best weights restored; sales standardised with training mean and standard deviation. Compute budget: 3 seeds (0, 1, 2) per configuration. Decision rule: rule R against the best card so far (card 3, 21.10%) on the same validation rows as card 1, mean over seeds, gain larger than the spread across seeds; reported next to card 1. Blocked by card 3 instead of card 11. Lever cards, each with one change on top of card 13: inputs → Phelgon (13a, `issues/021-…`), learning rate → Britta (13b, `issues/022-…`), regularisation → Mercy (13c, `issues/023-…`). Everything in `3_Model/network/`.

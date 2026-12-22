@@ -2,6 +2,8 @@
 
 Labels: experiment, ready-for-agent
 
+Status: closed (2026-12-22), **not adopted** (FAIL under rule R). Result: `experiments/LOG.md` (card 13), notebook `3_Model/network/card13-network.ipynb`, runs `3_Model/network/runs.csv`. Mean validation MAPE 29.88% over seeds 0–2 (28.09–32.65) vs. 21.10% for card 3; every group worse. Cause: `BatchNormalization` on the rare 0/1 inputs, so the network forecasts differently from how it trains and early stopping keeps epoch 1–2. Next: card 13d ([024](024-card13d-network-without-batchnorm.md)), the starting point of 13a–13c (decision 2026-12-22).
+
 Part of the analysis plan [001](001-forecast-plan.md). Log the result in `experiments/LOG.md`.
 Detailed version of [Card 13](014-card13-neural-network.md) (decision 2026-12-15). Card 014 is left unchanged as the general plan; this card fixes the first network. The levers are tuned afterwards in cards 13a–13c ([021](021-card13a-network-inputs-phelgon.md), [022](022-card13b-network-learning-rate-britta.md), [023](023-card13c-network-regularisation-mercy.md)).
 

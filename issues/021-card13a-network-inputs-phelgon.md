@@ -4,6 +4,7 @@ Labels: experiment, ready-for-agent
 
 Owner: Phelgon. Part of the analysis plan [001](001-forecast-plan.md). Log the result in `experiments/LOG.md`.
 Lever card for the card-13 network ([020](020-card13-network.md)); decision 2026-12-15.
+**Starts from card 13d** ([024](024-card13d-network-without-batchnorm.md)) instead of card 13: card 13 was not adopted because of its BatchNormalization layer (decision 2026-12-22). Where this card says "the card-13 network", read "the card-13d network".
 
 ## Hypothesis
 To be filled in by Phelgon before the first run: which input change should help the network, and why.

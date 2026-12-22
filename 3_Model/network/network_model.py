@@ -1,0 +1,194 @@
+"""Experiment card 13: neural network with the adopted inputs (the 117 card-3 inputs).
+
+Card: issues/020-card13-network.md (decision 2026-12-15). Tested by checks/test_card13_network.py.
+
+Same inputs and rows as card 3 (weekday x group, month x group, holidays x group; built with
+`design_matrix_hol` from 3_Model/holiday_model.py, reused, not edited), with a small feed-forward network
+instead of linear regression:
+
+    input (117) -> BatchNormalization -> Dense(16, relu) -> Dense(16, relu) -> Dense(1)
+
+Loss MSE, Adam (learning rate 0.001), batch size 32, at most 300 epochs, early stopping on the validation
+loss (patience 20, best weights restored). The target `Umsatz` is standardised with the mean and standard
+deviation of the training rows only; forecasts are converted back to € before any MAPE.
+
+Known bias (card, decision 2026-12-15): early stopping watches the validation year, the same rows that
+decide the card, so the result is slightly optimistic. The lever cards 13a-13c start from this file.
+"""
+
+import json
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+for folder in ("0_DataPreparation", "2_BaselineModel", "3_Model"):
+    if str(ROOT / folder) not in sys.path:
+        sys.path.insert(0, str(ROOT / folder))
+
+from baseline import VAL_END, _add_keys, validation_metrics  # noqa: E402
+from holiday_model import design_matrix_hol  # noqa: E402
+
+import keras  # noqa: E402
+
+UNITS = 16
+LEARNING_RATE = 0.001
+BATCH_SIZE = 32
+MAX_EPOCHS = 300
+PATIENCE = 20
+CONFIG = {
+    "inputs": "card 3 (117)",
+    "layers": "BatchNormalization-Dense16relu-Dense16relu-Dense1",
+    "loss": "mse",
+    "optimizer": "adam",
+    "learning_rate": LEARNING_RATE,
+    "batch_size": BATCH_SIZE,
+    "max_epochs": MAX_EPOCHS,
+    "patience": PATIENCE,
+    "target": "standardised with training mean and std",
+}
+RUNS_CSV = Path(__file__).resolve().parent / "runs.csv"
+
+
+def network_inputs(rows):
+    """Return the 117 card-3 inputs for `rows` as float numbers (same names and order as card 3)."""
+    return design_matrix_hol(rows).astype("float32")
+
+
+class TargetScaler:
+    """Standardise sales with the mean and standard deviation of the rows it was fitted on (training only)."""
+
+    def fit(self, y):
+        y = np.asarray(y, dtype=float)
+        self.mean, self.std = float(y.mean()), float(y.std())
+        return self
+
+    def transform(self, y):
+        return (np.asarray(y, dtype=float) - self.mean) / self.std
+
+    def inverse(self, z):
+        return np.asarray(z, dtype=float) * self.std + self.mean
+
+
+def build_network(n_inputs):
+    """Return the compiled network of the card (fixed architecture, MSE loss, Adam)."""
+    model = keras.Sequential(
+        [
+            keras.Input(shape=(n_inputs,)),
+            keras.layers.BatchNormalization(),
+            keras.layers.Dense(UNITS, activation="relu"),
+            keras.layers.Dense(UNITS, activation="relu"),
+            keras.layers.Dense(1),
+        ]
+    )
+    model.compile(loss="mse", optimizer=keras.optimizers.Adam(learning_rate=LEARNING_RATE))
+    return model
+
+
+def early_stopping():
+    """Stop when the validation loss has not improved for 20 epochs; keep the weights of the best epoch."""
+    return keras.callbacks.EarlyStopping(monitor="val_loss", patience=PATIENCE, restore_best_weights=True)
+
+
+@dataclass
+class NetworkRun:
+    model: keras.Model
+    scaler: TargetScaler
+    columns: list
+    seed: int
+    train_loss: list
+    val_loss: list
+    stopped_epoch: int
+    best_epoch: int
+    runtime_s: float
+
+
+def _refuse_kaggle_year(rows, name):
+    if (rows["Datum"] > VAL_END).any():
+        raise ValueError(f"{name} contains rows after {VAL_END.date()} (Kaggle year): not touched (check F)")
+
+
+def train_network(train, val, seed, epochs=MAX_EPOCHS):
+    """Train the card-13 network on `train`, early stopping on `val`; return a NetworkRun.
+
+    The seed sets Python, NumPy and TensorFlow at once. Rows after 31.07.2018 are refused (check F).
+    """
+    _refuse_kaggle_year(train, "train")
+    _refuse_kaggle_year(val, "val")
+    keras.utils.set_random_seed(seed)
+    X_train, X_val = network_inputs(train), network_inputs(val)
+    scaler = TargetScaler().fit(train["Umsatz"])
+    model = build_network(X_train.shape[1])
+    start = time.perf_counter()
+    history = model.fit(
+        X_train.to_numpy(),
+        scaler.transform(train["Umsatz"]),
+        validation_data=(X_val.to_numpy(), scaler.transform(val["Umsatz"])),
+        epochs=epochs,
+        batch_size=BATCH_SIZE,
+        callbacks=[early_stopping()],
+        verbose=0,
+    )
+    val_loss = [float(v) for v in history.history["val_loss"]]
+    return NetworkRun(
+        model=model,
+        scaler=scaler,
+        columns=list(X_train.columns),
+        seed=seed,
+        train_loss=[float(v) for v in history.history["loss"]],
+        val_loss=val_loss,
+        stopped_epoch=len(val_loss),
+        best_epoch=int(np.argmin(val_loss)) + 1,
+        runtime_s=time.perf_counter() - start,
+    )
+
+
+def predict_network(run, rows):
+    """Return `rows` with `weekday`, `month` and `prediction` in € (rows keep their order); never reads `Umsatz`."""
+    out = _add_keys(rows)
+    X = network_inputs(rows)[run.columns].to_numpy()
+    out["prediction"] = run.scaler.inverse(run.model.predict(X, batch_size=1024, verbose=0).ravel())
+    return out
+
+
+def network_metrics(pred):
+    """Return (MAPE per product group, MAPE per segment); refuses rows outside the validation year (check F)."""
+    return validation_metrics(pred)
+
+
+def _commit():
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def log_run(run, pred, card="13", config=CONFIG, path=RUNS_CSV):
+    """Append one row for `run` to runs.csv (replacing an earlier row of the same card and seed)."""
+    ape = 100 * (pred["Umsatz"] - pred["prediction"]).abs() / pred["Umsatz"]
+    row = {
+        "date": date.today().isoformat(),
+        "card": card,
+        "commit": _commit(),
+        "config": json.dumps(config),
+        "seed": run.seed,
+        "train_loss": json.dumps([round(v, 6) for v in run.train_loss]),
+        "val_loss": json.dumps([round(v, 6) for v in run.val_loss]),
+        "stopped_epoch": run.stopped_epoch,
+        "best_epoch": run.best_epoch,
+        "mape_overall": round(ape.mean(), 4),
+        **{f"mape_{g}": round(ape[pred["Warengruppe"] == g].mean(), 4) for g in range(1, 7)},
+        "runtime_s": round(run.runtime_s, 1),
+    }
+    runs = pd.read_csv(path, dtype={"card": str}) if path.exists() else pd.DataFrame(columns=list(row))
+    runs = runs[~((runs["card"] == card) & (runs["seed"] == run.seed))]
+    pd.concat([runs, pd.DataFrame([row])], ignore_index=True).to_csv(path, index=False)
+    return row
