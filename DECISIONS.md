@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-22: Kaggle file for the network: mean of the validated networks, no clipping
+**Canvas block:** 9
+**Decision:** The Kaggle file of a network card uses the networks **exactly as evaluated** (card 13: seeds 0–2, trained to 31.07.2017, early stopping on the validation year) and averages their forecasts per id. No refit on training + validation. Negative forecasts are reported, not clipped (check C fails if any forecast is ≤ 0). File for card 13: `3_Model/network/submission_card13_network.csv`, not submitted.
+**Reason:** Early stopping needs the validation year; refitting on all sales would need a fixed number of epochs chosen from the validation runs (card 13: 1–2 epochs). The averaged file is the model whose validation MAPE is logged.
+**Risk:** The last year of sales (Aug 2017 – Jul 2018) is not used for training, unlike the Kaggle files of cards 1–8, so the network misses the most recent level.
+**Alternatives considered:** Refit on training + validation for each seed's best epoch and average; one seed only (choosing the best validation seed would be a selection on the validation year); clipping negative forecasts at a small floor.
+**Decided by:** Britta
+
 ## 2026-12-22: Card 13 not adopted; card 13d (without BatchNormalization) becomes the starting network
 **Canvas block:** 9
 **Decision:** Card 13 is logged exactly as written: **not adopted** under rule R (mean validation MAPE 29.88% over seeds 0–2, range 28.09–32.65%, vs. 21.10% for card 3; every group worse). Its cause, `BatchNormalization` on the rare 0/1 inputs (diagnosis in `experiments/LOG.md`, card 13), is fixed on a **new card 13d** (`issues/024-card13d-network-without-batchnorm.md`): the same network with that one layer removed, same training, 3 seeds, rule R against card 3. Cards 13a–13c start from card 13d instead of card 13. A permanent guard check (`checks/test_card13_network.py`): the MSE on the training rows in prediction mode is at most 1.25 × the reported training loss; marked as an expected failure for card 13, a plain check for card 13d.

@@ -162,6 +162,17 @@ def network_metrics(pred):
     return validation_metrics(pred)
 
 
+def kaggle_predictions_network(runs, template):
+    """Return the Kaggle file (`id,umsatz`) for the rows of `template`: the mean forecast of the trained `runs`.
+
+    For card 13 these are the 3 validated networks as evaluated (trained to 31.07.2017, stopped on the validation
+    year; Britta, 2026-12-22). Inputs come from the calendar only. Negative forecasts are kept, not clipped.
+    """
+    rows = template.assign(Datum=pd.to_datetime(template["Datum"]))
+    forecasts = np.mean([predict_network(run, rows)["prediction"].to_numpy() for run in runs], axis=0)
+    return pd.DataFrame({"id": rows["id"].to_numpy(), "umsatz": forecasts})
+
+
 def _commit():
     try:
         return subprocess.run(

@@ -199,6 +199,47 @@ def test_training_rows_forecast_as_well_as_training_loss_says(nm, split, short_r
     assert prediction_mode_loss <= MAX_PREDICTION_TO_TRAINING_LOSS * short_run.train_loss[-1]
 
 
+# Check C (Kaggle file): the 3 validated networks (trained to 31.07.2017, stopped on the validation year), forecasts
+# averaged over seeds 0-2 (Britta, 2026-12-22); negative forecasts are reported, not clipped. Kaggle's test.csv is
+# kept outside the repository (decision 2026-12-02).
+N_KAGGLE_ROWS = 1830
+SUBMISSION = ROOT / "3_Model" / "network" / "submission_card13_network.csv"
+
+
+@pytest.fixture(scope="module")
+def template():
+    from baseline import KAGGLE_TEMPLATE
+
+    if not KAGGLE_TEMPLATE.exists():
+        pytest.skip(f"Kaggle test.csv not found at {KAGGLE_TEMPLATE} (kept outside the repository)")
+    return pd.read_csv(KAGGLE_TEMPLATE)
+
+
+def test_kaggle_forecast_is_the_mean_over_networks(nm, short_run, template):
+    """Check C: the Kaggle forecast is the mean of the networks' forecasts, one per template id, same order."""
+    single = nm.kaggle_predictions_network([short_run], template)
+    assert list(single.columns) == ["id", "umsatz"]
+    assert list(single["id"]) == list(template["id"])
+    rows = template.assign(Datum=pd.to_datetime(template["Datum"]))
+    np.testing.assert_allclose(single["umsatz"], nm.predict_network(short_run, rows)["prediction"], atol=1e-6)
+    shifted = type(short_run)(**{**vars(short_run), "scaler": nm.TargetScaler().fit([0.0, 200.0])})
+    pair = nm.kaggle_predictions_network([short_run, shifted], template)
+    expected = (single["umsatz"] + nm.kaggle_predictions_network([shifted], template)["umsatz"]) / 2
+    np.testing.assert_allclose(pair["umsatz"], expected, atol=1e-6)
+
+
+def test_kaggle_file_equals_template(template):
+    """Check C: the written file has header id,umsatz, exactly Kaggle's ids, no missing values, all > 0."""
+    assert SUBMISSION.exists(), "Kaggle file not written yet: run 3_Model/network/card13-network.ipynb"
+    sub = pd.read_csv(SUBMISSION)
+    assert list(sub.columns) == ["id", "umsatz"]
+    assert len(sub) == len(template) == N_KAGGLE_ROWS
+    assert sub["id"].is_unique
+    assert set(sub["id"]) == set(template["id"])
+    assert sub["umsatz"].notna().all()
+    assert (sub["umsatz"] > 0).all(), f"{(sub['umsatz'] <= 0).sum()} forecasts <= 0 (reported, not clipped)"
+
+
 def test_runs_csv_has_one_row_per_seed():
     """runs.csv: one row per seed 0, 1, 2 of card 13 with all logged fields filled in."""
     assert RUNS_CSV.exists(), "runs.csv not written yet: run 3_Model/network/card13-network.ipynb"
