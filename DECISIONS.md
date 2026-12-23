@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-23: Card 13c regularisation fixed: dropout 0.2, one value
+**Canvas block:** 9
+**Decision:** Card 13c (`issues/023-card13c-network-regularisation-mercy.md`) tests **dropout 0.2 after each of the two hidden layers** of the card-13d network: input (117) → `Dense(16, relu)` → `Dropout(0.2)` → `Dense(16, relu)` → `Dropout(0.2)` → `Dense(1)`. Everything else as card 13d. **One value only**, 3 seeds (0, 1, 2). The mean validation MAPE over the 3 seeds is the result; rule R against the best card so far. Hypothesis written on the card before the first run. Blocked by card 13d.
+**Reason:** Without BatchNormalization the network can train for many epochs and may memorise single days behind the rare 0/1 inputs (holidays on a few training days); dropout makes it spread what it learns over several neurons. One value keeps the budget at 3 runs and limits the extra looks at the validation year.
+**Risk:** If 0.2 is too strong or too weak, the card does not show it (no other rates tested). If card 13d does not overfit, dropout has nothing to fix and may make the forecast slightly worse (only 16 neurons per layer). Dropout raises the reported training loss, so the guard check (≤ 1.25 × training loss) passes more easily; say so next to the result.
+**Alternatives considered:** Dropout 0.1 / 0.2 / 0.3 (9 runs, more looks at the validation year); L2 penalty on the hidden layers (0.0001 / 0.001 / 0.01).
+**Decided by:** Mercy
+
 ## 2026-12-22: Kaggle file for the network: mean of the validated networks, no clipping
 **Canvas block:** 9
 **Decision:** The Kaggle file of a network card uses the networks **exactly as evaluated** (card 13: seeds 0–2, trained to 31.07.2017, early stopping on the validation year) and averages their forecasts per id. No refit on training + validation. Negative forecasts are reported, not clipped (check C fails if any forecast is ≤ 0). File for card 13: `3_Model/network/submission_card13_network.csv`, not submitted.

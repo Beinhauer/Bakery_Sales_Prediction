@@ -135,7 +135,7 @@ All 11 confirmed by the team (2026-11-18). Run with `uv run pytest checks`. ✅ 
     - 13d. [Same network without BatchNormalization](issues/024-card13d-network-without-batchnorm.md) · rule R vs. card 3 · starting point of 13a–13c (decision 2026-12-22) · 13
     - 13a. [Lever inputs](issues/021-card13a-network-inputs-phelgon.md) · owner Phelgon · 13d
     - 13b. [Lever learning rate](issues/022-card13b-network-learning-rate-britta.md) · owner Britta · 13d
-    - 13c. [Lever regularisation](issues/023-card13c-network-regularisation-mercy.md) · owner Mercy · 13d
+    - 13c. [Lever regularisation](issues/023-card13c-network-regularisation-mercy.md) · owner Mercy · dropout 0.2 after each hidden layer, one value, 3 seeds (decision 2026-12-23) · 13d
 14. [Forecast ranges](issues/015-card14-ranges.md) · 11
 15. [Final test run and Kaggle submission](issues/016-card15-final-test.md) · 10, 12, 13, 14
 
