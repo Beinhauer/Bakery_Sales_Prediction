@@ -2,7 +2,9 @@
 
 Labels: experiment, ready-for-agent
 
-Owner: open (team). Part of the analysis plan [001](001-forecast-plan.md). Log the result in `experiments/LOG.md`.
+Status: closed (2026-12-23), **not adopted** (FAIL under rule R). Result: `experiments/LOG.md` (card 13d), notebook `3_Model/network_13d/card13d-network.ipynb`, runs `3_Model/network_13d/runs.csv`. Mean validation MAPE 21.43% over seeds 0–2 (21.11–21.85) vs. 21.10% for card 3; bread and seasonal bread more than 1 point worse. The fix works (best epochs 5–10, guard ratio 0.96, no overfitting); the network reaches card 3's level but not better. Stays the starting point of 13a–13c. Kaggle file (not submitted): `3_Model/network_13d/submission_card13d_network.csv`.
+
+Owner: the team (2026-12-23). Part of the analysis plan [001](001-forecast-plan.md). Log the result in `experiments/LOG.md`.
 Follows card 13 ([020](020-card13-network.md)), which was not adopted (2026-12-22): its `BatchNormalization` layer on the rare 0/1 inputs makes the network forecast its own training rows much worse than its training loss says, so early stopping keeps epoch 1–2 (diagnosis in `experiments/LOG.md`, card 13). Decision 2026-12-22: this card becomes the starting point of the lever cards 13a–13c ([021](021-card13a-network-inputs-phelgon.md), [022](022-card13b-network-learning-rate-britta.md), [023](023-card13c-network-regularisation-mercy.md)).
 
 ## Hypothesis

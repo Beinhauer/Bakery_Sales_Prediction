@@ -11,6 +11,14 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-23: Card 13d not adopted; result accepted; stays the starting network of 13a–13c
+**Canvas block:** 9
+**Decision:** Card 13d (`issues/024-card13d-network-without-batchnorm.md`, owner: the team) is logged as run: **not adopted** under rule R (mean validation MAPE 21.43% over seeds 0–2, range 21.11–21.85%, vs. 21.10% for card 3; bread +1.75 and seasonal bread +1.11 points vs. card 3; gain −0.33 points, spread 0.74). Review (/review-results) without blocking findings; result accepted. Card 3 stays the best card and the forecast to use. Card 13d stays the starting network of the lever cards 13a–13c (decision 2026-12-22), which start as copies of `3_Model/network_13d/`.
+**Reason:** Removing BatchNormalization fixed the card-13 problem (best epochs 5–10, guard ratio 0.96), and the network then reaches card 3's level but not better. Its learning curves show no overfitting.
+**Risk:** Early stopping and the card-13 diagnosis both looked at the validation year, so the numbers are slightly optimistic. One validation year; small segments are hints only.
+**Alternatives considered:** Redo with other settings (that is what the lever cards 13a–13c do, one change each).
+**Decided by:** Mercy
+
 ## 2026-12-23: Card 13c regularisation fixed: dropout 0.2, one value
 **Canvas block:** 9
 **Decision:** Card 13c (`issues/023-card13c-network-regularisation-mercy.md`) tests **dropout 0.2 after each of the two hidden layers** of the card-13d network: input (117) → `Dense(16, relu)` → `Dropout(0.2)` → `Dense(16, relu)` → `Dropout(0.2)` → `Dense(1)`. Everything else as card 13d. **One value only**, 3 seeds (0, 1, 2). The mean validation MAPE over the 3 seeds is the result; rule R against the best card so far. Hypothesis written on the card before the first run. Blocked by card 13d.
