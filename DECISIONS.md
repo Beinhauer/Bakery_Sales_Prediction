@@ -11,6 +11,15 @@ Newest first. One entry per decision taken at a stop point.
 **Decided by:** <names>
 -->
 
+## 2026-12-23: Card 13c (dropout 0.2) not adopted; result and diagnosis accepted
+**Canvas block:** 9
+**Decision:** Card 13c (`issues/023-card13c-network-regularisation-mercy.md`) is logged as run: **not adopted** under rule R (mean validation MAPE 20.98% over seeds 0–2, range 19.77–22.48%, vs. 21.10% for card 3; bread +1.23, confectionery +1.67, seasonal bread +8.68 points vs. card 3; gain +0.12 points, spread 2.71). The hypothesis is not supported. The diagnosis is accepted: dropout pulls the forecasts toward the overall average (rolls and cakes too low, confectionery and seasonal bread too high), which in the validation year partly offsets the level drop of rolls and cakes; the gains for rolls, cakes and days around holidays are not evidence of better patterns. Card 3 stays the best card and the forecast to use.
+**Reason:** All three conditions of rule R fail; the gain over card 3 and card 13d is far smaller than the spread across seeds (training protocol). Review (/review-results) without blocking findings.
+**Risk:** One validation year and three seeds. The level drop since 2015 affects network results noticeably (card 10's topic). The Kaggle file of card 13c carries the same level error and is not to be submitted as a best result.
+**Open for the team call:** a check for network cards that the average forecast per product group on the training rows is within ±5% of actual sales (card 13c would fail it: rolls about 94%, seasonal bread about 113%). Not added; a new check is a team decision.
+**Alternatives considered:** Redo with more seeds or more dropout values (more tries on the validation year; not planned on the card); drop the result.
+**Decided by:** Mercy
+
 ## 2026-12-23: Card 13d not adopted; result accepted; stays the starting network of 13a–13c
 **Canvas block:** 9
 **Decision:** Card 13d (`issues/024-card13d-network-without-batchnorm.md`, owner: the team) is logged as run: **not adopted** under rule R (mean validation MAPE 21.43% over seeds 0–2, range 21.11–21.85%, vs. 21.10% for card 3; bread +1.75 and seasonal bread +1.11 points vs. card 3; gain −0.33 points, spread 0.74). Review (/review-results) without blocking findings; result accepted. Card 3 stays the best card and the forecast to use. Card 13d stays the starting network of the lever cards 13a–13c (decision 2026-12-22), which start as copies of `3_Model/network_13d/`.
